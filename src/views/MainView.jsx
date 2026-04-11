@@ -58,7 +58,7 @@ const quickActions = [
   { to: '/roadmap', label: 'Ver roadmap', Icon: PathIcon },
   { to: '/tareas', label: 'Ver tareas', Icon: TaskIcon },
   { to: '/contenidos', label: 'Biblioteca de contenidos', Icon: BookIcon },
-  { to: '/servicios', label: 'Catalogo de servicios', Icon: ServiceIcon },
+  { to: '/servicios', label: 'Catálogo de servicios', Icon: ServiceIcon },
   { to: '/mis-servicios', label: 'Mis servicios', Icon: ServiceIcon },
   { to: '/diagnostico/resultado', label: 'Resultado del diagnostico', Icon: ChartIcon },
   { to: '/perfil', label: 'Editar perfil', Icon: UserIcon },

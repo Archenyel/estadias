@@ -82,7 +82,7 @@ export const createServiceRequest = async ({
     {
       fecha: createdDateText,
       estado: 'solicitado',
-      detalle: 'Solicitud enviada por el usuario desde el catalogo de servicios.'
+      detalle: 'Solicitud enviada por el usuario desde el catálogo de servicios.'
     }
   ];
 

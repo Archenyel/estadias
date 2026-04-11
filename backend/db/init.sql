@@ -216,7 +216,7 @@ CREATE TABLE IF NOT EXISTS content_views (
 );
 
 INSERT INTO users (name, email, password, country, user_type, terms_accepted, account_status)
-VALUES ('Admin Demo', 'admin@demo.com', 'admin123', 'Mexico', 'emprendedor', 1, 'activo')
+VALUES ('Admin Demo', 'admin@demo.com', 'admin123', 'Mexico', 'admin', 1, 'activo')
 ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   country = VALUES(country),

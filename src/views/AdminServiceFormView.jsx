@@ -178,202 +178,220 @@ export const AdminServiceFormView = () => {
             <h1 className="h3 fw-bold mb-2">Crear / editar servicio</h1>
             <p className="text-muted mb-4">Configura servicios del portafolio y su publicacion.</p>
 
-            <div className="row g-3">
-              <div className="col-12">
-                <label className="form-label" htmlFor="name">Nombre</label>
-                <input id="name" name="name" className="form-control" value={formData.name} onChange={handleChange} />
-              </div>
-
-              <div className="col-12 col-md-6">
-                <label className="form-label" htmlFor="category">Categoria</label>
-                <select id="category" name="category" className="form-select" value={formData.category} onChange={handleChange}>
-                  {categories.map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
-              </div>
-
-              <div className="col-12 col-md-6">
-                <label className="form-label" htmlFor="stage">Para que etapa aplica</label>
-                <select id="stage" name="stage" className="form-select" value={formData.stage} onChange={handleChange}>
-                  {stages.map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
-              </div>
-
-              <div className="col-12">
-                <label className="form-label" htmlFor="summary">Descripcion</label>
-                <textarea id="summary" name="summary" rows="3" className="form-control" value={formData.summary} onChange={handleChange} />
-              </div>
-
-              <div className="col-12">
-                <label className="form-label" htmlFor="problemSolved">Problema que resuelve</label>
-                <textarea id="problemSolved" name="problemSolved" rows="2" className="form-control" value={formData.problemSolved} onChange={handleChange} />
-              </div>
-
-              <div className="col-12">
-                <label className="form-label">Problemas que resuelve</label>
-                <div className="d-flex flex-column gap-2">
-                  {formData.problems.map((item, index) => (
-                    <div className="d-flex gap-2" key={`problem-${index}`}>
-                      <input
-                        className="form-control"
-                        value={item}
-                        onChange={(event) => handleListChange('problems', index, event.target.value)}
-                      />
-                      <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('problems', index)}>-</button>
-                    </div>
-                  ))}
+            <details className="border rounded p-3 mb-3" open>
+              <summary className="fw-semibold">Informacion base</summary>
+              <div className="row g-3 mt-1">
+                <div className="col-12">
+                  <label className="form-label" htmlFor="name">Nombre</label>
+                  <input id="name" name="name" className="form-control" value={formData.name} onChange={handleChange} />
                 </div>
-                <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('problems')}>Agregar problema</button>
-              </div>
 
-              <div className="col-12 col-md-6">
-                <label className="form-label" htmlFor="countryCoverage">Pais o cobertura</label>
-                <select id="countryCoverage" name="countryCoverage" className="form-select" value={formData.countryCoverage} onChange={handleChange}>
-                  {countries.map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
-              </div>
-
-              <div className="col-12 col-md-6">
-                <label className="form-label" htmlFor="mode">Modalidad</label>
-                <select id="mode" name="mode" className="form-select" value={formData.mode} onChange={handleChange}>
-                  {modes.map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
-              </div>
-
-              <div className="col-12">
-                <label className="form-label">Paises aplicables</label>
-                <div className="d-flex flex-column gap-2">
-                  {formData.countries.map((item, index) => (
-                    <div className="d-flex gap-2" key={`country-${index}`}>
-                      <input
-                        className="form-control"
-                        value={item}
-                        onChange={(event) => handleListChange('countries', index, event.target.value)}
-                        placeholder="Ejemplo: Mexico"
-                      />
-                      <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('countries', index)}>-</button>
-                    </div>
-                  ))}
+                <div className="col-12 col-md-6">
+                  <label className="form-label" htmlFor="category">Categoria</label>
+                  <select id="category" name="category" className="form-select" value={formData.category} onChange={handleChange}>
+                    {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
                 </div>
-                <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('countries')}>Agregar pais</button>
-              </div>
 
-              <div className="col-12">
-                <label className="form-label">Etiquetas de etapa</label>
-                <div className="d-flex flex-column gap-2">
-                  {formData.stageTags.map((item, index) => (
-                    <div className="d-flex gap-2" key={`stage-tag-${index}`}>
-                      <input
-                        className="form-control"
-                        value={item}
-                        onChange={(event) => handleListChange('stageTags', index, event.target.value)}
-                        placeholder="Ejemplo: validacion"
-                      />
-                      <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('stageTags', index)}>-</button>
-                    </div>
-                  ))}
+                <div className="col-12 col-md-6">
+                  <label className="form-label" htmlFor="stage">Para que etapa aplica</label>
+                  <select id="stage" name="stage" className="form-select" value={formData.stage} onChange={handleChange}>
+                    {stages.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
                 </div>
-                <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('stageTags')}>Agregar etiqueta</button>
-              </div>
 
-              <div className="col-12 col-md-6">
-                <label className="form-label" htmlFor="serviceType">Tipo de servicio</label>
-                <input id="serviceType" name="serviceType" className="form-control" value={formData.serviceType} onChange={handleChange} placeholder="Consultoria, Mentoria, Asesoria" />
-              </div>
-
-              <div className="col-12 col-md-6">
-                <label className="form-label" htmlFor="consultantAssignable">Consultor asignable</label>
-                <input id="consultantAssignable" name="consultantAssignable" className="form-control" value={formData.consultantAssignable} onChange={handleChange} placeholder="Especialista sugerido" />
-              </div>
-
-              <div className="col-12">
-                <label className="form-label" htmlFor="audienceText">Para quien</label>
-                <textarea id="audienceText" name="audienceText" rows="2" className="form-control" value={formData.audienceText} onChange={handleChange} />
-              </div>
-
-              <div className="col-12 col-md-6">
-                <label className="form-label" htmlFor="durationText">Duracion</label>
-                <input id="durationText" name="durationText" className="form-control" value={formData.durationText} onChange={handleChange} />
-              </div>
-
-              <div className="col-12 col-md-6">
-                <label className="form-label" htmlFor="estimatedDays">Duracion estimada (dias)</label>
-                <input id="estimatedDays" name="estimatedDays" type="number" className="form-control" value={formData.estimatedDays} onChange={handleChange} />
-              </div>
-
-              <div className="col-12">
-                <label className="form-label">Entregables</label>
-                <div className="d-flex flex-column gap-2">
-                  {formData.deliverables.map((item, index) => (
-                    <div className="d-flex gap-2" key={`deliverable-${index}`}>
-                      <input
-                        className="form-control"
-                        value={item}
-                        onChange={(event) => handleListChange('deliverables', index, event.target.value)}
-                      />
-                      <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('deliverables', index)}>-</button>
-                    </div>
-                  ))}
+                <div className="col-12">
+                  <label className="form-label" htmlFor="summary">Descripcion</label>
+                  <textarea id="summary" name="summary" rows="3" className="form-control" value={formData.summary} onChange={handleChange} />
                 </div>
-                <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('deliverables')}>Agregar entregable</button>
-              </div>
 
-              <div className="col-12">
-                <label className="form-label">Condiciones</label>
-                <div className="d-flex flex-column gap-2">
-                  {formData.conditions.map((item, index) => (
-                    <div className="d-flex gap-2" key={`condition-${index}`}>
-                      <input
-                        className="form-control"
-                        value={item}
-                        onChange={(event) => handleListChange('conditions', index, event.target.value)}
-                      />
-                      <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('conditions', index)}>-</button>
-                    </div>
-                  ))}
+                <div className="col-12">
+                  <label className="form-label" htmlFor="problemSolved">Problema que resuelve</label>
+                  <textarea id="problemSolved" name="problemSolved" rows="2" className="form-control" value={formData.problemSolved} onChange={handleChange} />
                 </div>
-                <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('conditions')}>Agregar condicion</button>
               </div>
+            </details>
 
-              <div className="col-12">
-                <label className="form-label">Categorias relacionadas</label>
-                <div className="d-flex flex-column gap-2">
-                  {formData.relatedCategories.map((item, index) => (
-                    <div className="d-flex gap-2" key={`related-category-${index}`}>
-                      <input
-                        className="form-control"
-                        value={item}
-                        onChange={(event) => handleListChange('relatedCategories', index, event.target.value)}
-                        placeholder="Ejemplo: Innovacion"
-                      />
-                      <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('relatedCategories', index)}>-</button>
-                    </div>
-                  ))}
+            <details className="border rounded p-3 mb-3" open>
+              <summary className="fw-semibold">Alcance y Segmentacion</summary>
+              <div className="row g-3 mt-1">
+                <div className="col-12">
+                  <label className="form-label">Problemas que resuelve</label>
+                  <div className="d-flex flex-column gap-2">
+                    {formData.problems.map((item, index) => (
+                      <div className="d-flex gap-2" key={`problem-${index}`}>
+                        <input
+                          className="form-control"
+                          value={item}
+                          onChange={(event) => handleListChange('problems', index, event.target.value)}
+                        />
+                        <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('problems', index)}>-</button>
+                      </div>
+                    ))}
+                  </div>
+                  <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('problems')}>Agregar problema</button>
                 </div>
-                <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('relatedCategories')}>Agregar categoria</button>
-              </div>
 
-              <div className="col-12 col-md-4">
-                <label className="form-label" htmlFor="price">Precio o a cotizar</label>
-                <input id="price" name="price" className="form-control" value={formData.price} onChange={handleChange} />
-              </div>
+                <div className="col-12 col-md-6">
+                  <label className="form-label" htmlFor="countryCoverage">Pais o cobertura</label>
+                  <select id="countryCoverage" name="countryCoverage" className="form-select" value={formData.countryCoverage} onChange={handleChange}>
+                    {countries.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </div>
 
-              <div className="col-12 col-md-4">
-                <label className="form-label" htmlFor="status">Estatus</label>
-                <select id="status" name="status" className="form-select" value={formData.status} onChange={handleChange}>
-                  {statuses.map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
-              </div>
+                <div className="col-12 col-md-6">
+                  <label className="form-label" htmlFor="mode">Modalidad</label>
+                  <select id="mode" name="mode" className="form-select" value={formData.mode} onChange={handleChange}>
+                    {modes.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </div>
 
-              <div className="col-12 col-md-4">
-                <label className="form-label" htmlFor="slug">Slug (opcional)</label>
-                <input id="slug" name="slug" className="form-control" value={formData.slug} onChange={handleChange} />
-              </div>
+                <div className="col-12">
+                  <label className="form-label">Paises aplicables</label>
+                  <div className="d-flex flex-column gap-2">
+                    {formData.countries.map((item, index) => (
+                      <div className="d-flex gap-2" key={`country-${index}`}>
+                        <input
+                          className="form-control"
+                          value={item}
+                          onChange={(event) => handleListChange('countries', index, event.target.value)}
+                          placeholder="Ejemplo: Mexico"
+                        />
+                        <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('countries', index)}>-</button>
+                      </div>
+                    ))}
+                  </div>
+                  <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('countries')}>Agregar pais</button>
+                </div>
 
-              <div className="col-12">
-                <label className="form-label" htmlFor="stageApplicability">Asociar a etapa (lista separada por comas)</label>
-                <input id="stageApplicability" name="stageApplicability" className="form-control" value={formData.stageApplicability} onChange={handleChange} placeholder="idea,validacion" />
+                <div className="col-12">
+                  <label className="form-label">Etiquetas de etapa</label>
+                  <div className="d-flex flex-column gap-2">
+                    {formData.stageTags.map((item, index) => (
+                      <div className="d-flex gap-2" key={`stage-tag-${index}`}>
+                        <input
+                          className="form-control"
+                          value={item}
+                          onChange={(event) => handleListChange('stageTags', index, event.target.value)}
+                          placeholder="Ejemplo: validacion"
+                        />
+                        <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('stageTags', index)}>-</button>
+                      </div>
+                    ))}
+                  </div>
+                  <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('stageTags')}>Agregar etiqueta</button>
+                </div>
+
+                <div className="col-12 col-md-6">
+                  <label className="form-label" htmlFor="serviceType">Tipo de servicio</label>
+                  <input id="serviceType" name="serviceType" className="form-control" value={formData.serviceType} onChange={handleChange} placeholder="Consultoria, Mentoria, Asesoria" />
+                </div>
+
+                <div className="col-12 col-md-6">
+                  <label className="form-label" htmlFor="consultantAssignable">Consultor asignable</label>
+                  <input id="consultantAssignable" name="consultantAssignable" className="form-control" value={formData.consultantAssignable} onChange={handleChange} placeholder="Especialista sugerido" />
+                </div>
+
+                <div className="col-12">
+                  <label className="form-label" htmlFor="audienceText">Para quien</label>
+                  <textarea id="audienceText" name="audienceText" rows="2" className="form-control" value={formData.audienceText} onChange={handleChange} />
+                </div>
+
+                <div className="col-12">
+                  <label className="form-label" htmlFor="stageApplicability">Asociar a etapa (lista separada por comas)</label>
+                  <input id="stageApplicability" name="stageApplicability" className="form-control" value={formData.stageApplicability} onChange={handleChange} placeholder="idea,validacion" />
+                </div>
               </div>
-            </div>
+            </details>
+
+            <details className="border rounded p-3 mb-3" open>
+              <summary className="fw-semibold">Entregables y Condiciones</summary>
+              <div className="row g-3 mt-1">
+                <div className="col-12 col-md-6">
+                  <label className="form-label" htmlFor="durationText">Duracion</label>
+                  <input id="durationText" name="durationText" className="form-control" value={formData.durationText} onChange={handleChange} />
+                </div>
+
+                <div className="col-12 col-md-6">
+                  <label className="form-label" htmlFor="estimatedDays">Duracion estimada (dias)</label>
+                  <input id="estimatedDays" name="estimatedDays" type="number" className="form-control" value={formData.estimatedDays} onChange={handleChange} />
+                </div>
+
+                <div className="col-12">
+                  <label className="form-label">Entregables</label>
+                  <div className="d-flex flex-column gap-2">
+                    {formData.deliverables.map((item, index) => (
+                      <div className="d-flex gap-2" key={`deliverable-${index}`}>
+                        <input
+                          className="form-control"
+                          value={item}
+                          onChange={(event) => handleListChange('deliverables', index, event.target.value)}
+                        />
+                        <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('deliverables', index)}>-</button>
+                      </div>
+                    ))}
+                  </div>
+                  <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('deliverables')}>Agregar entregable</button>
+                </div>
+
+                <div className="col-12">
+                  <label className="form-label">Condiciones</label>
+                  <div className="d-flex flex-column gap-2">
+                    {formData.conditions.map((item, index) => (
+                      <div className="d-flex gap-2" key={`condition-${index}`}>
+                        <input
+                          className="form-control"
+                          value={item}
+                          onChange={(event) => handleListChange('conditions', index, event.target.value)}
+                        />
+                        <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('conditions', index)}>-</button>
+                      </div>
+                    ))}
+                  </div>
+                  <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('conditions')}>Agregar condicion</button>
+                </div>
+
+                <div className="col-12">
+                  <label className="form-label">Categorias relacionadas</label>
+                  <div className="d-flex flex-column gap-2">
+                    {formData.relatedCategories.map((item, index) => (
+                      <div className="d-flex gap-2" key={`related-category-${index}`}>
+                        <input
+                          className="form-control"
+                          value={item}
+                          onChange={(event) => handleListChange('relatedCategories', index, event.target.value)}
+                          placeholder="Ejemplo: Innovacion"
+                        />
+                        <button type="button" className="btn btn-outline-danger" onClick={() => removeListItem('relatedCategories', index)}>-</button>
+                      </div>
+                    ))}
+                  </div>
+                  <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => addListItem('relatedCategories')}>Agregar categoria</button>
+                </div>
+              </div>
+            </details>
+
+            <details className="border rounded p-3 mb-3" open>
+              <summary className="fw-semibold">Publicacion</summary>
+              <div className="row g-3 mt-1">
+                <div className="col-12 col-md-4">
+                  <label className="form-label" htmlFor="price">Precio o a cotizar</label>
+                  <input id="price" name="price" className="form-control" value={formData.price} onChange={handleChange} />
+                </div>
+
+                <div className="col-12 col-md-4">
+                  <label className="form-label" htmlFor="status">Estatus</label>
+                  <select id="status" name="status" className="form-select" value={formData.status} onChange={handleChange}>
+                    {statuses.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </div>
+
+                <div className="col-12 col-md-4">
+                  <label className="form-label" htmlFor="slug">Slug (opcional)</label>
+                  <input id="slug" name="slug" className="form-control" value={formData.slug} onChange={handleChange} />
+                </div>
+              </div>
+            </details>
 
             <div className="d-flex flex-wrap gap-2 mt-4">
               <button type="button" className="btn btn-primary" disabled={saving} onClick={() => submitForm(formData.status)}>Guardar</button>
