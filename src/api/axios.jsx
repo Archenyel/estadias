@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'https://tu-api-ejemplo.com/api', // Cambia esto por tu URL real
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000/api',
   timeout: 5000,
   headers: {'Content-Type': 'application/json'}
 });

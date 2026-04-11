@@ -1,7 +1,7 @@
 // src/components/Login.jsx
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-// import api from '../api/axios'; // Comentado por ahora
+import api from '../api/axios';
 
 export const Login = () => {
   const navigate = useNavigate();
@@ -12,26 +12,21 @@ export const Login = () => {
     e.preventDefault();
     setLoading(true);
 
-    // SIMULACIÓN DE BACKEND
-    console.log("Enviando a la API futura:", credentials);
-    
-    setTimeout(() => {
-      setLoading(false);
-      alert("Login exitoso (Simulado). ¡Bienvenido!");
-      localStorage.setItem('isLoggedIn', 'true');
-      navigate('/bienvenida-ruta');
-      
-      // Aquí podrías usar un navigate('/dashboard') en el futuro
-    }, 1500);
-    
-    /* CUANDO TENGAS BACKEND, SOLO DESCOMENTA ESTO:
     try {
       const { data } = await api.post('/auth/login', credentials);
+
+      localStorage.setItem('isLoggedIn', 'true');
       localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+
+      navigate('/bienvenida-ruta');
     } catch (error) {
       console.error(error);
-    } 
-    */
+      const message = error?.response?.data?.message || 'No se pudo iniciar sesion';
+      alert(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
