@@ -13,7 +13,6 @@ import { LoginView } from '../views/LoginView.jsx'
 import { MainView } from '../views/MainView.jsx'
 import { ProfileView } from '../views/ProfileView.jsx'
 import { PublicHomeView } from '../views/PublicHomeView.jsx'
-import { RecoverPasswordView } from '../views/RecoverPasswordView.jsx'
 import { RegisterView } from '../views/RegisterView.jsx'
 import { RoadmapView } from '../views/RoadmapView.jsx'
 import { ServiceDetailView } from '../views/ServiceDetailView.jsx'
@@ -62,7 +61,7 @@ export const AppRouter = () => {
         <Route path="/evidencia" element={<PrivateRoute><EvidenceUploadView /></PrivateRoute>} />
         <Route path="/perfil" element={<PrivateRoute><ProfileView /></PrivateRoute>} />
         <Route path="/login" element={<PublicOnlyRoute><LoginView /></PublicOnlyRoute>} />
-        <Route path="/recuperar-contrasena" element={<PublicOnlyRoute><RecoverPasswordView /></PublicOnlyRoute>} />
+        <Route path="/recuperar-contrasena" element={<Navigate to="/login" replace />} />
         <Route path="/registro" element={<PublicOnlyRoute><RegisterView /></PublicOnlyRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

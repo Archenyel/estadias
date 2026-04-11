@@ -8,6 +8,25 @@ export const Login = () => {
   const [loading, setLoading] = useState(false);
   const [credentials, setCredentials] = useState({ email: '', password: '' });
 
+  const hasCompletedWelcome = (userId) => {
+    if (!userId) return false;
+    return localStorage.getItem(`welcomeSeen:user:${userId}`) === 'true';
+  };
+
+  const getRedirectPathByRole = (role, userId) => {
+    switch (role) {
+      case 'empresa':
+        return hasCompletedWelcome(userId) ? '/panel' : '/bienvenida-ruta';
+      case 'consultor':
+        return '/servicios';
+      case 'admin':
+        return '/panel';
+      case 'emprendedor':
+      default:
+        return hasCompletedWelcome(userId) ? '/panel' : '/bienvenida-ruta';
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -19,7 +38,7 @@ export const Login = () => {
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
 
-      navigate('/bienvenida-ruta');
+      navigate(getRedirectPathByRole(data?.user?.role, data?.user?.id));
     } catch (error) {
       console.error(error);
       const message = error?.response?.data?.message || 'No se pudo iniciar sesion';
@@ -70,9 +89,9 @@ export const Login = () => {
           </div>
 
           <div className="d-flex justify-content-between mb-4">
-            <Link to="/recuperar-contrasena" className="text-decoration-none">
-              Olvide mi contrasena
-            </Link>
+            <span className="text-muted" title="Disponible en una proxima version">
+              Olvide mi contrasena (proximamente)
+            </span>
             <Link to="/registro" className="text-decoration-none">
               Crear cuenta
             </Link>

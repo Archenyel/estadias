@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getDashboardData } from '../utils/dashboardData'
 import { roadmapStageTemplates } from '../data/roadmapCatalogs'
@@ -7,7 +7,22 @@ import { buildTaskId } from '../utils/taskDetailData'
 export const TasksView = () => {
   const [searchParams] = useSearchParams()
   const stageId = searchParams.get('etapa')
-  const { tareasPrioritarias, proximosPasos } = getDashboardData()
+  const [dashboardData, setDashboardData] = useState({
+    tareasPrioritarias: [],
+    proximosPasos: []
+  })
+
+  useEffect(() => {
+    const loadDashboard = async () => {
+      const nextData = await getDashboardData()
+      setDashboardData({
+        tareasPrioritarias: nextData.tareasPrioritarias || [],
+        proximosPasos: nextData.proximosPasos || []
+      })
+    }
+
+    loadDashboard()
+  }, [])
 
   const selectedStageName = useMemo(() => {
     if (!stageId || !roadmapStageTemplates[stageId]) return null
@@ -49,7 +64,7 @@ export const TasksView = () => {
               <div className="col-12 col-md-6">
                 <h2 className="h6">Tareas prioritarias</h2>
                 <ul className="mb-0">
-                  {tareasPrioritarias.map((item) => (
+                  {dashboardData.tareasPrioritarias.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
@@ -57,7 +72,7 @@ export const TasksView = () => {
               <div className="col-12 col-md-6">
                 <h2 className="h6">Proximos pasos</h2>
                 <ul className="mb-0">
-                  {proximosPasos.map((item) => (
+                  {dashboardData.proximosPasos.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>

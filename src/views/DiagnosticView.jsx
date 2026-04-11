@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import api from '../api/axios'
 import { baseStages, countryCatalog, sectorCatalog } from '../data/diagnosticCatalogs'
 
 const initialFormState = {
@@ -19,6 +20,16 @@ export const DiagnosticView = () => {
   const navigate = useNavigate()
   const [formData, setFormData] = useState(initialFormState)
 
+  useEffect(() => {
+    const rawUser = localStorage.getItem('user')
+    const user = rawUser ? JSON.parse(rawUser) : null
+    const allowedRoles = new Set(['emprendedor', 'empresa'])
+
+    if (user?.role && !allowedRoles.has(user.role)) {
+      navigate('/panel', { replace: true })
+    }
+  }, [navigate])
+
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData((prev) => ({
@@ -27,19 +38,44 @@ export const DiagnosticView = () => {
     }))
   }
 
-  const persistProgress = () => {
+  const persistProgress = async () => {
+    const payload = {
+      businessName: formData.nombreNegocio,
+      sector: formData.sector,
+      country: formData.pais,
+      city: formData.ciudad,
+      teamSize: Number(formData.integrantes),
+      isSelling: formData.yaVende === 'si',
+      clientType: formData.tipoCliente,
+      marketScope: formData.mercado,
+      websiteOrSocial: formData.webORedes,
+      baseStage: formData.etapaBase,
+    }
+
+    await api.post('/diagnostic/general', payload)
     localStorage.setItem('diagnostico-inicial', JSON.stringify(formData))
   }
 
-  const handleSaveDraft = () => {
-    persistProgress()
-    alert('Avance guardado correctamente.')
+  const handleSaveDraft = async () => {
+    try {
+      await persistProgress()
+      alert('Avance guardado correctamente.')
+    } catch (error) {
+      const message = error?.response?.data?.message || 'No se pudo guardar el avance'
+      alert(message)
+    }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    persistProgress()
-    navigate('/diagnostico/madurez-necesidades')
+
+    try {
+      await persistProgress()
+      navigate('/diagnostico/madurez-necesidades')
+    } catch (error) {
+      const message = error?.response?.data?.message || 'No se pudo guardar el diagnostico'
+      alert(message)
+    }
   }
 
   return (
@@ -54,6 +90,10 @@ export const DiagnosticView = () => {
 
             <form onSubmit={handleSubmit}>
               <div className="row g-3">
+                <div className="col-12">
+                  <h2 className="h6 fw-semibold mb-1">Bloque 1. Informacion del negocio</h2>
+                </div>
+
                 <div className="col-12">
                   <label htmlFor="nombreNegocio" className="form-label">
                     Nombre del emprendimiento o empresa
@@ -90,6 +130,27 @@ export const DiagnosticView = () => {
                 </div>
 
                 <div className="col-12 col-md-6">
+                  <label htmlFor="pais" className="form-label">
+                    Pais
+                  </label>
+                  <select
+                    id="pais"
+                    name="pais"
+                    className="form-select"
+                    value={formData.pais}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Selecciona un pais</option>
+                    {countryCatalog.map((country) => (
+                      <option key={country} value={country}>
+                        {country}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="col-12 col-md-6">
                   <label htmlFor="etapaBase" className="form-label">
                     Etapa base
                   </label>
@@ -110,25 +171,8 @@ export const DiagnosticView = () => {
                   </select>
                 </div>
 
-                <div className="col-12 col-md-6">
-                  <label htmlFor="pais" className="form-label">
-                    Pais
-                  </label>
-                  <select
-                    id="pais"
-                    name="pais"
-                    className="form-select"
-                    value={formData.pais}
-                    onChange={handleChange}
-                    required
-                  >
-                    <option value="">Selecciona un pais</option>
-                    {countryCatalog.map((country) => (
-                      <option key={country} value={country}>
-                        {country}
-                      </option>
-                    ))}
-                  </select>
+                <div className="col-12">
+                  <h2 className="h6 fw-semibold mb-1 mt-2">Bloque 2. Contexto comercial</h2>
                 </div>
 
                 <div className="col-12 col-md-6">
@@ -213,7 +257,6 @@ export const DiagnosticView = () => {
                     <option value="">Selecciona un mercado</option>
                     <option value="local">Local</option>
                     <option value="internacional">Internacional</option>
-                    <option value="ambos">Ambos</option>
                   </select>
                 </div>
 

@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import api from '../api/axios'
 import { needCategories, maturityQuestions, priorityObjectives } from '../data/diagnosticCatalogs'
 
 const initialState = {
@@ -28,6 +29,17 @@ const classifyBusinessStage = ({ estadoOperacion, validacionClientes, formalizac
 export const DiagnosticMaturityView = () => {
   const navigate = useNavigate()
   const [formData, setFormData] = useState(initialState)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    const rawUser = localStorage.getItem('user')
+    const user = rawUser ? JSON.parse(rawUser) : null
+    const allowedRoles = new Set(['emprendedor', 'empresa'])
+
+    if (user?.role && !allowedRoles.has(user.role)) {
+      navigate('/panel', { replace: true })
+    }
+  }, [navigate])
 
   const stage = useMemo(() => classifyBusinessStage(formData), [formData])
 
@@ -51,24 +63,51 @@ export const DiagnosticMaturityView = () => {
     })
   }
 
-  const persistProgress = () => {
+  const persistProgress = async () => {
     const payload = {
       ...formData,
       clasificacion: stage,
       clasificacionLabel: classificationLabels[stage],
     }
+
+    await api.post('/diagnostic/maturity', {
+      operationStatus: formData.estadoOperacion,
+      clientValidation: formData.validacionClientes,
+      formalizationStatus: formData.formalizacion,
+      financialStructure: formData.estructuraFinanciera,
+      needs: formData.necesidades,
+      primaryObjective: formData.objetivoPrincipal,
+    })
+
     localStorage.setItem('diagnostico-madurez', JSON.stringify(payload))
   }
 
-  const handleSave = () => {
-    persistProgress()
-    alert('Respuestas guardadas correctamente.')
+  const handleSave = async () => {
+    try {
+      setSaving(true)
+      await persistProgress()
+      alert('Respuestas guardadas correctamente.')
+    } catch (error) {
+      const message = error?.response?.data?.message || 'No se pudo guardar el diagnostico de madurez'
+      alert(message)
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    persistProgress()
-    navigate('/diagnostico/resultado')
+
+    try {
+      setSaving(true)
+      await persistProgress()
+      navigate('/diagnostico/resultado')
+    } catch (error) {
+      const message = error?.response?.data?.message || 'No se pudo terminar el diagnostico'
+      alert(message)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -157,10 +196,10 @@ export const DiagnosticMaturityView = () => {
               </div>
 
               <div className="d-flex flex-wrap gap-2 mt-4">
-                <button type="button" className="btn btn-outline-secondary" onClick={handleSave}>
+                <button type="button" className="btn btn-outline-secondary" onClick={handleSave} disabled={saving}>
                   Guardar
                 </button>
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="btn btn-primary" disabled={saving}>
                   Terminar diagnostico
                 </button>
               </div>

@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import api from '../api/axios'
 import { baseStages, countryCatalog, sectorCatalog } from '../data/diagnosticCatalogs'
-import { buildDiagnosticResult } from '../utils/diagnosticResult'
 
 const getLocalJson = (key) => {
   try {
@@ -14,30 +15,63 @@ const getLocalJson = (key) => {
 const stageOptions = ['Descubrimiento', 'Validacion', 'Crecimiento', 'Consolidacion']
 
 export const ProfileView = () => {
-  const userProfile = getLocalJson('user-profile') || {}
-  const businessProfile = getLocalJson('business-profile') || {}
-  const initialDiagnostic = getLocalJson('diagnostico-inicial') || {}
-  const maturityDiagnostic = getLocalJson('diagnostico-madurez') || {}
+  const navigate = useNavigate()
+  const sessionUser = getLocalJson('user') || {}
 
-  const diagnosticResult = useMemo(
-    () => buildDiagnosticResult(initialDiagnostic, maturityDiagnostic),
-    [initialDiagnostic, maturityDiagnostic],
-  )
-
+  const [loading, setLoading] = useState(true)
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({
-    nombre: userProfile.nombre || '',
-    apellido: userProfile.apellido || '',
-    email: userProfile.email || '',
-    telefono: userProfile.telefono || '',
-    nombreNegocio: businessProfile.nombreNegocio || initialDiagnostic.nombreNegocio || '',
-    sector: businessProfile.sector || initialDiagnostic.sector || '',
-    pais: businessProfile.pais || initialDiagnostic.pais || '',
-    etapaActual: businessProfile.etapaActual || diagnosticResult.etapaDetectada || baseStages[0],
-    descripcion: businessProfile.descripcion || '',
-    objetivos: businessProfile.objetivos || maturityDiagnostic.objetivoPrincipal || '',
-    webRedes: businessProfile.webRedes || initialDiagnostic.webORedes || '',
+    nombre: '',
+    apellido: '',
+    email: '',
+    telefono: '',
+    nombreNegocio: '',
+    sector: '',
+    pais: '',
+    etapaActual: baseStages[0],
+    descripcion: '',
+    objetivos: '',
+    webRedes: '',
   })
+
+  useEffect(() => {
+    const allowedRoles = new Set(['emprendedor', 'empresa'])
+    if (sessionUser?.role && !allowedRoles.has(sessionUser.role)) {
+      navigate('/panel', { replace: true })
+      return
+    }
+
+    const loadProfile = async () => {
+      try {
+        const { data } = await api.get('/profile')
+        const profile = data?.data
+
+        setFormData({
+          nombre: profile?.user?.firstName || sessionUser.name || '',
+          apellido: profile?.user?.lastName || '',
+          email: profile?.user?.email || sessionUser.email || '',
+          telefono: profile?.user?.phone || '',
+          nombreNegocio: profile?.business?.businessName || '',
+          sector: profile?.business?.sector || '',
+          pais: profile?.business?.country || profile?.user?.country || '',
+          etapaActual: profile?.business?.currentStage || baseStages[0],
+          descripcion: profile?.business?.description || '',
+          objetivos: profile?.business?.objectives || '',
+          webRedes: profile?.business?.websiteSocial || '',
+        })
+      } catch {
+        setFormData((prev) => ({
+          ...prev,
+          nombre: sessionUser.name || '',
+          email: sessionUser.email || ''
+        }))
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadProfile()
+  }, [navigate, sessionUser.email, sessionUser.name, sessionUser.role])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -51,29 +85,38 @@ export const ProfileView = () => {
     setIsEditing(true)
   }
 
-  const handleSave = () => {
-    const userData = {
-      nombre: formData.nombre,
-      apellido: formData.apellido,
-      email: formData.email,
-      telefono: formData.telefono,
+  const handleSave = async () => {
+    try {
+      await api.put('/profile', {
+        firstName: formData.nombre,
+        lastName: formData.apellido,
+        email: formData.email,
+        phone: formData.telefono,
+        country: formData.pais,
+        businessName: formData.nombreNegocio,
+        sector: formData.sector,
+        currentStage: formData.etapaActual,
+        description: formData.descripcion,
+        objectives: formData.objetivos,
+        websiteSocial: formData.webRedes,
+      })
+
+      setIsEditing(false)
+      alert('Perfil actualizado correctamente.')
+    } catch (error) {
+      const message = error?.response?.data?.message || 'No se pudo actualizar el perfil'
+      alert(message)
     }
+  }
 
-    const businessData = {
-      nombreNegocio: formData.nombreNegocio,
-      sector: formData.sector,
-      pais: formData.pais,
-      etapaActual: formData.etapaActual,
-      descripcion: formData.descripcion,
-      objetivos: formData.objetivos,
-      webRedes: formData.webRedes,
-    }
-
-    localStorage.setItem('user-profile', JSON.stringify(userData))
-    localStorage.setItem('business-profile', JSON.stringify(businessData))
-
-    setIsEditing(false)
-    alert('Perfil actualizado correctamente.')
+  if (loading) {
+    return (
+      <section className="row justify-content-center">
+        <div className="col-12 col-lg-9">
+          <div className="alert alert-info">Cargando perfil...</div>
+        </div>
+      </section>
+    )
   }
 
   return (

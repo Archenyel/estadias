@@ -1,8 +1,28 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getDashboardData } from '../utils/dashboardData'
 
 export const DashboardView = () => {
-  const data = getDashboardData()
+  const [data, setData] = useState(null)
+
+  useEffect(() => {
+    const loadData = async () => {
+      const nextData = await getDashboardData()
+      setData(nextData)
+    }
+
+    loadData()
+  }, [])
+
+  if (!data) {
+    return (
+      <section className="row justify-content-center">
+        <div className="col-12 col-lg-9">
+          <div className="alert alert-info">Cargando panel...</div>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="row justify-content-center">
@@ -14,6 +34,27 @@ export const DashboardView = () => {
 
             <div className="alert alert-primary" role="alert">
               <strong>Donde estoy:</strong> Etapa {data.etapaActual} ({data.nivelMadurez}).
+            </div>
+
+            <div className="row g-3 mb-4">
+              <div className="col-12 col-md-4">
+                <div className="p-3 border rounded h-100">
+                  <p className="text-muted mb-1">Tareas activas</p>
+                  <p className="mb-0 fw-semibold">{data.metricasResumen.tareasActivas}</p>
+                </div>
+              </div>
+              <div className="col-12 col-md-4">
+                <div className="p-3 border rounded h-100">
+                  <p className="text-muted mb-1">Solicitudes activas</p>
+                  <p className="mb-0 fw-semibold">{data.metricasResumen.solicitudesActivas}</p>
+                </div>
+              </div>
+              <div className="col-12 col-md-4">
+                <div className="p-3 border rounded h-100">
+                  <p className="text-muted mb-1">Alertas abiertas</p>
+                  <p className="mb-0 fw-semibold">{data.metricasResumen.alertasActivas}</p>
+                </div>
+              </div>
             </div>
 
             <div className="mb-4">
@@ -46,30 +87,51 @@ export const DashboardView = () => {
             </div>
 
             <div className="mb-4">
-              <h2 className="h5">Que me recomiendan hacer ahora</h2>
+              <h2 className="h5">Que tengo pendiente</h2>
               <ul className="mb-0">
-                {data.recomendaciones.map((item) => (
+                {data.pendientesResumen.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
 
+            <div className="mb-4">
+              <h2 className="h5">Que me recomiendan hacer ahora</h2>
+              {data.recomendaciones.length > 0 ? (
+                <ul className="mb-0">
+                  {data.recomendaciones.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mb-0 text-muted">Completa tu diagnostico para recibir recomendaciones inmediatas.</p>
+              )}
+            </div>
+
             <div className="row g-3 mb-4">
               <div className="col-12 col-md-6">
                 <h2 className="h6">Contenidos recomendados</h2>
-                <ul className="mb-0">
-                  {data.contenidosRecomendados.map((content) => (
-                    <li key={content}>{content}</li>
-                  ))}
-                </ul>
+                {data.contenidosRecomendados.length > 0 ? (
+                  <ul className="mb-0">
+                    {data.contenidosRecomendados.map((content) => (
+                      <li key={content}>{content}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mb-0 text-muted">Sin contenidos sugeridos por ahora.</p>
+                )}
               </div>
               <div className="col-12 col-md-6">
                 <h2 className="h6">Servicios recomendados</h2>
-                <ul className="mb-0">
-                  {data.serviciosRecomendados.map((service) => (
-                    <li key={service}>{service}</li>
-                  ))}
-                </ul>
+                {data.serviciosRecomendados.length > 0 ? (
+                  <ul className="mb-0">
+                    {data.serviciosRecomendados.map((service) => (
+                      <li key={service}>{service}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mb-0 text-muted">Sin servicios sugeridos por ahora.</p>
+                )}
               </div>
             </div>
 

@@ -69,6 +69,11 @@ export const MainView = () => {
             </Link>
           </div>
           <div className="col-12 col-md-6 col-xl-4">
+            <Link to="/bienvenida-ruta" className="btn btn-outline-info w-100 py-3">
+              Volver a bienvenida
+            </Link>
+          </div>
+          <div className="col-12 col-md-6 col-xl-4">
             <button type="button" className="btn btn-danger w-100 py-3" onClick={handleLogout}>
               Cerrar sesion
             </button>

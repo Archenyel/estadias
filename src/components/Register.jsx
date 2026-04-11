@@ -1,14 +1,23 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import api from '../api/axios'
+import { countriesCatalog } from '../data/countriesCatalog'
+
+const PUBLIC_USER_TYPES = [
+  { value: 'emprendedor', label: 'Emprendedor' },
+  { value: 'empresa', label: 'Empresa' }
+]
 
 export const Register = () => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
-    nombre: '',
+    nombreCompleto: '',
     email: '',
     password: '',
     confirmPassword: '',
+    pais: '',
+    tipoUsuario: 'emprendedor',
     aceptarTerminos: false,
   })
 
@@ -20,7 +29,7 @@ export const Register = () => {
     }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     if (formData.password !== formData.confirmPassword) {
@@ -35,20 +44,34 @@ export const Register = () => {
 
     setLoading(true)
 
-    // Simulacion de registro mientras no existe backend.
-    setTimeout(() => {
-      setLoading(false)
-      alert('Registro exitoso (Simulado). Te llevaremos al inicio del diagnostico.')
-      localStorage.setItem('isLoggedIn', 'true')
+    try {
+      const payload = {
+        name: formData.nombreCompleto.trim(),
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password,
+        country: formData.pais,
+        userType: formData.tipoUsuario,
+        termsAccepted: formData.aceptarTerminos,
+      }
+
+      const { data } = await api.post('/auth/register', payload)
+      alert(data?.message || 'Registro creado exitosamente.')
       setFormData({
-        nombre: '',
+        nombreCompleto: '',
         email: '',
         password: '',
         confirmPassword: '',
+        pais: '',
+        tipoUsuario: 'emprendedor',
         aceptarTerminos: false,
       })
-      navigate('/bienvenida-ruta')
-    }, 1500)
+      navigate('/login')
+    } catch (error) {
+      const message = error?.response?.data?.message || 'No se pudo crear la cuenta'
+      alert(message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -56,16 +79,16 @@ export const Register = () => {
       <div className="card-body p-4 p-md-5">
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
-            <label htmlFor="nombre" className="form-label">
+            <label htmlFor="nombreCompleto" className="form-label">
               Nombre completo
             </label>
             <input
-              id="nombre"
-              name="nombre"
+              id="nombreCompleto"
+              name="nombreCompleto"
               type="text"
               className="form-control"
               placeholder="Tu nombre"
-              value={formData.nombre}
+              value={formData.nombreCompleto}
               onChange={handleChange}
               required
             />
@@ -85,6 +108,48 @@ export const Register = () => {
               onChange={handleChange}
               required
             />
+          </div>
+
+          <div className="mb-3">
+            <label htmlFor="pais" className="form-label">
+              Pais
+            </label>
+            <select
+              id="pais"
+              name="pais"
+              className="form-select"
+              value={formData.pais}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Selecciona tu pais</option>
+              {countriesCatalog.map((country) => (
+                <option key={country} value={country}>
+                  {country}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="mb-3">
+            <label htmlFor="tipoUsuario" className="form-label">
+              Tipo de usuario
+            </label>
+            <select
+              id="tipoUsuario"
+              name="tipoUsuario"
+              className="form-select"
+              value={formData.tipoUsuario}
+              onChange={handleChange}
+              required
+            >
+              {PUBLIC_USER_TYPES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+            <small className="text-muted">Registro publico disponible solo para emprendedor y empresa.</small>
           </div>
 
           <div className="mb-3">
@@ -131,7 +196,7 @@ export const Register = () => {
               onChange={handleChange}
             />
             <label htmlFor="aceptarTerminos" className="form-check-label">
-              Acepto los terminos y condiciones
+              Acepto terminos de uso y politica de privacidad
             </label>
           </div>
 

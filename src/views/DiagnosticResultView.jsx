@@ -1,26 +1,44 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { buildDiagnosticResult } from '../utils/diagnosticResult'
-
-const getLocalJson = (key) => {
-  try {
-    const raw = localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : null
-  } catch {
-    return null
-  }
-}
+import api from '../api/axios'
 
 export const DiagnosticResultView = () => {
-  const initialData = getLocalJson('diagnostico-inicial')
-  const maturityData = getLocalJson('diagnostico-madurez')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [result, setResult] = useState(null)
 
-  if (!initialData || !maturityData) {
+  useEffect(() => {
+    const loadResult = async () => {
+      try {
+        const { data } = await api.get('/diagnostic/result')
+        setResult(data?.data || null)
+      } catch (loadError) {
+        const message = loadError?.response?.data?.message || 'No se pudo cargar el resultado del diagnostico.'
+        setError(message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadResult()
+  }, [])
+
+  if (loading) {
+    return (
+      <section className="row justify-content-center">
+        <div className="col-12 col-lg-8">
+          <div className="alert alert-info">Cargando resultado del diagnostico...</div>
+        </div>
+      </section>
+    )
+  }
+
+  if (error || !result) {
     return (
       <section className="row justify-content-center">
         <div className="col-12 col-lg-8">
           <div className="alert alert-warning">
-            No encontramos datos suficientes del diagnostico. Completa primero los pasos
-            iniciales para ver tu resultado.
+            {error || 'No encontramos datos suficientes del diagnostico.'}
             <div className="mt-3">
               <Link className="btn btn-primary" to="/diagnostico">
                 Ir al diagnostico
@@ -32,8 +50,6 @@ export const DiagnosticResultView = () => {
     )
   }
 
-  const result = buildDiagnosticResult(initialData, maturityData)
-
   return (
     <section className="row justify-content-center">
       <div className="col-12 col-xl-9">
@@ -41,20 +57,20 @@ export const DiagnosticResultView = () => {
           <div className="card-body p-4 p-md-5">
             <h1 className="h3 fw-bold mb-2">Resultado del diagnostico</h1>
             <p className="text-muted mb-4">
-              {result.emprendimiento}: este es tu punto de partida y la ruta sugerida.
+              {result.businessName}: este es tu punto de partida y la ruta sugerida.
             </p>
 
             <div className="row g-3 mb-4">
               <div className="col-12 col-md-4">
                 <div className="p-3 border rounded h-100">
                   <p className="text-muted mb-1">Etapa detectada</p>
-                  <p className="mb-0 fw-semibold">{result.etapaDetectada}</p>
+                  <p className="mb-0 fw-semibold">{result.stageDetected}</p>
                 </div>
               </div>
               <div className="col-12 col-md-4">
                 <div className="p-3 border rounded h-100">
                   <p className="text-muted mb-1">Nivel de madurez</p>
-                  <p className="mb-0 fw-semibold">{result.nivelMadurez}</p>
+                  <p className="mb-0 fw-semibold">{result.maturityLevel}</p>
                 </div>
               </div>
               <div className="col-12 col-md-4">
@@ -67,9 +83,9 @@ export const DiagnosticResultView = () => {
 
             <div className="mb-4">
               <h2 className="h5">Principales areas de atencion</h2>
-              {result.principalesAreas.length > 0 ? (
+              {result.attentionAreas.length > 0 ? (
                 <ul className="mb-0">
-                  {result.principalesAreas.map((area) => (
+                  {result.attentionAreas.map((area) => (
                     <li key={area}>{area}</li>
                   ))}
                 </ul>
@@ -81,7 +97,7 @@ export const DiagnosticResultView = () => {
             <div className="mb-4">
               <h2 className="h5">Recomendaciones inmediatas</h2>
               <ul className="mb-0">
-                {result.recomendacionesInmediatas.map((item) => (
+                {result.immediateRecommendations.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
@@ -91,7 +107,7 @@ export const DiagnosticResultView = () => {
               <div className="col-12 col-md-6">
                 <h2 className="h6">Servicios sugeridos</h2>
                 <ul className="mb-0">
-                  {result.serviciosSugeridos.map((item) => (
+                  {result.suggestedServices.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
@@ -99,7 +115,7 @@ export const DiagnosticResultView = () => {
               <div className="col-12 col-md-6">
                 <h2 className="h6">Contenidos sugeridos</h2>
                 <ul className="mb-0">
-                  {result.contenidosSugeridos.map((item) => (
+                  {result.suggestedContents.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>

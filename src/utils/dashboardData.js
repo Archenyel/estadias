@@ -1,4 +1,4 @@
-import { buildDiagnosticResult } from './diagnosticResult'
+import api from '../api/axios'
 import { getServiceRequests } from './serviceRequestsData'
 
 const getLocalJson = (key) => {
@@ -47,45 +47,73 @@ const stageSteps = {
   Consolidacion: ['Expandir mercado', 'Innovar productos', 'Optimizar rentabilidad'],
 }
 
-export const getDashboardData = () => {
-  const userProfile = getLocalJson('user-profile') || {}
-  const businessProfile = getLocalJson('business-profile') || {}
-  const initialData = getLocalJson('diagnostico-inicial') || {}
-  const maturityData = getLocalJson('diagnostico-madurez') || {}
+export const getDashboardData = async () => {
+  const sessionUser = getLocalJson('user') || {}
   const serviceRequests = getServiceRequests()
   const upcomingSessions = getLocalJson('upcoming-sessions') || []
 
-  const diagnostic = buildDiagnosticResult(initialData, maturityData)
-  const stage = businessProfile.etapaActual || diagnostic.etapaDetectada
+  let profileResult = null
+  let diagnosticResult = null
+  try {
+    const [profileResponse, diagnosticResponse] = await Promise.all([
+      api.get('/profile'),
+      api.get('/diagnostic/result')
+    ])
+    profileResult = profileResponse?.data?.data || null
+    diagnosticResult = diagnosticResponse?.data?.data || null
+  } catch {
+    try {
+      const profileFallback = await api.get('/profile')
+      profileResult = profileFallback?.data?.data || null
+    } catch {
+      profileResult = null
+    }
+
+    try {
+      const diagnosticFallback = await api.get('/diagnostic/result')
+      diagnosticResult = diagnosticFallback?.data?.data || null
+    } catch {
+      diagnosticResult = null
+    }
+  }
+
+  const stage = diagnosticResult?.stageDetected || profileResult?.business?.currentStage || 'Descubrimiento'
   const progress = stageProgress[stage] || 20
 
   const tareasPrioritarias = stageTasks[stage] || stageTasks.Descubrimiento
   const proximosPasos = stageSteps[stage] || stageSteps.Descubrimiento
+  const solicitudesActivas = serviceRequests.filter((item) => item.estado !== 'finalizado').length
 
   const alerts = []
-  if (!initialData.nombreNegocio) {
-    alerts.push('Completa los datos generales del diagnostico para personalizar mejor tu ruta.')
-  }
-  if ((maturityData.necesidades || []).length === 0) {
-    alerts.push('No has seleccionado categorias de necesidad; esto mejora tus recomendaciones.')
+  if (!diagnosticResult) {
+    alerts.push('Completa tu diagnostico para activar recomendaciones personalizadas en tu panel.')
   }
   if (serviceRequests.length === 0) {
     alerts.push('Aun no tienes solicitudes de servicio activas.')
   }
 
   return {
-    usuarioNombre: userProfile.nombre || 'Usuario',
-    negocioNombre: businessProfile.nombreNegocio || diagnostic.emprendimiento,
+    usuarioNombre: profileResult?.user?.firstName || sessionUser.name || 'Usuario',
+    negocioNombre: diagnosticResult?.businessName || profileResult?.business?.businessName || 'Tu emprendimiento',
     etapaActual: stage,
-    nivelMadurez: diagnostic.nivelMadurez,
+    nivelMadurez: diagnosticResult?.maturityLevel || 'Inicial',
     progresoGeneral: progress,
     tareasPrioritarias,
     proximosPasos,
-    contenidosRecomendados: diagnostic.contenidosSugeridos,
-    serviciosRecomendados: diagnostic.serviciosSugeridos,
+    contenidosRecomendados: diagnosticResult?.suggestedContents || [],
+    serviciosRecomendados: diagnosticResult?.suggestedServices || [],
     sesionesProximas: upcomingSessions,
     alertas: alerts,
-    recomendaciones: diagnostic.recomendacionesInmediatas,
+    recomendaciones: diagnosticResult?.immediateRecommendations || [],
     solicitudesServicio: serviceRequests,
+    pendientesResumen: [
+      `${tareasPrioritarias.length} tareas prioritarias activas`,
+      `${solicitudesActivas} solicitudes de servicio activas`
+    ],
+    metricasResumen: {
+      tareasActivas: tareasPrioritarias.length,
+      solicitudesActivas,
+      alertasActivas: alerts.length
+    }
   }
 }

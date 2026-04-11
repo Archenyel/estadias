@@ -22,16 +22,27 @@ export const loginController = async (req, res, next) => {
 
 export const registerController = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, country, userType, termsAccepted } = req.body;
 
-    if (!name || !email || !password) {
-      throw createHttpError(400, 'name, email y password son obligatorios');
+    if (!name || !email || !password || !country || !userType) {
+      throw createHttpError(
+        400,
+        'name, email, password, country y userType son obligatorios'
+      );
     }
 
-    const user = await registerUser({ name, email, password });
+    const user = await registerUser({
+      name,
+      email,
+      password,
+      country,
+      userType,
+      termsAccepted: Boolean(termsAccepted)
+    });
 
     res.status(201).json({
       success: true,
+      message: 'Registro creado exitosamente.',
       user
     });
   } catch (error) {
