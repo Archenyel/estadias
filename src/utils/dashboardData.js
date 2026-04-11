@@ -1,5 +1,4 @@
 import api from '../api/axios'
-import { getServiceRequests } from './serviceRequestsData'
 
 const getLocalJson = (key) => {
   try {
@@ -49,18 +48,20 @@ const stageSteps = {
 
 export const getDashboardData = async () => {
   const sessionUser = getLocalJson('user') || {}
-  const serviceRequests = getServiceRequests()
+  let serviceRequests = []
   const upcomingSessions = getLocalJson('upcoming-sessions') || []
 
   let profileResult = null
   let diagnosticResult = null
   try {
-    const [profileResponse, diagnosticResponse] = await Promise.all([
+    const [profileResponse, diagnosticResponse, requestsResponse] = await Promise.all([
       api.get('/profile'),
-      api.get('/diagnostic/result')
+      api.get('/diagnostic/result'),
+      api.get('/service-requests')
     ])
     profileResult = profileResponse?.data?.data || null
     diagnosticResult = diagnosticResponse?.data?.data || null
+    serviceRequests = requestsResponse?.data?.data || []
   } catch {
     try {
       const profileFallback = await api.get('/profile')
@@ -74,6 +75,13 @@ export const getDashboardData = async () => {
       diagnosticResult = diagnosticFallback?.data?.data || null
     } catch {
       diagnosticResult = null
+    }
+
+    try {
+      const requestsFallback = await api.get('/service-requests')
+      serviceRequests = requestsFallback?.data?.data || []
+    } catch {
+      serviceRequests = []
     }
   }
 

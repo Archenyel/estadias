@@ -181,7 +181,7 @@ export const DashboardView = () => {
                 Ver contenidos
               </Link>
               <Link to="/evidencia" className="btn btn-outline-secondary">
-                Cargar evidencia
+                Expediente del emprendimiento
               </Link>
               <Link to="/perfil" className="btn btn-outline-secondary">
                 Editar perfil

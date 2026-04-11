@@ -41,6 +41,11 @@ export const serviceCatalog = [
       'Baja conversion inicial',
     ],
     duracion: '4 semanas',
+    condiciones: [
+      'Sesion inicial de diagnostico obligatoria.',
+      'Disponibilidad de 2 horas semanales del equipo emprendedor.'
+    ],
+    categoriasRelacionadas: ['Modelo de negocio', 'Estrategia comercial'],
     entregables: ['Mapa de modelo de negocio', 'Plan de validacion', 'Ruta de mejora'],
     consultorAsignable: 'Especialista en estrategia de negocio',
   },
@@ -57,6 +62,11 @@ export const serviceCatalog = [
     paraQuien: 'Emprendimientos con primeras ventas y empresas en expansion.',
     problemasQueResuelve: ['Falta de foco estrategico', 'Bajo seguimiento de indicadores'],
     duracion: '8 sesiones (2 meses)',
+    condiciones: [
+      'Compromiso de asistencia a sesiones quincenales.',
+      'Compartir metricas comerciales basicas para seguimiento.'
+    ],
+    categoriasRelacionadas: ['Mentoria', 'Estrategia comercial'],
     entregables: ['Plan de crecimiento', 'Tablero de indicadores', 'Sesion de seguimiento'],
     consultorAsignable: 'Mentor senior de crecimiento',
   },
@@ -73,6 +83,11 @@ export const serviceCatalog = [
     paraQuien: 'Emprendimientos listos para operar formalmente.',
     problemasQueResuelve: ['Desconocimiento legal', 'Riesgo tributario', 'Falta de estructura documental'],
     duracion: '3 semanas',
+    condiciones: [
+      'Documento de identidad y datos fiscales actualizados.',
+      'Definir representante legal del negocio.'
+    ],
+    categoriasRelacionadas: ['Formalizacion', 'Cumplimiento'],
     entregables: ['Checklist legal', 'Plan fiscal basico', 'Documentos guia'],
     consultorAsignable: 'Abogado corporativo / fiscal',
   },
@@ -89,6 +104,11 @@ export const serviceCatalog = [
     paraQuien: 'Empresas con operaciones estables que buscan expandirse.',
     problemasQueResuelve: ['Falta de estrategia de entrada', 'Riesgo regulatorio internacional'],
     duracion: '6 semanas',
+    condiciones: [
+      'Negocio con ventas recurrentes comprobables.',
+      'Equipo responsable de expansion definido.'
+    ],
+    categoriasRelacionadas: ['Internacionalizacion', 'Innovacion'],
     entregables: ['Analisis de mercado destino', 'Plan de entrada', 'Checklist regulatorio'],
     consultorAsignable: 'Consultor de comercio exterior',
   },

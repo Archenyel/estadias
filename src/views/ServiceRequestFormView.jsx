@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import api from '../api/axios'
 import { getServiceById } from '../data/serviceCatalog'
-import { createServiceRequest } from '../utils/serviceRequestsData'
 
 const getLocalJson = (key) => {
   try {
@@ -17,16 +17,44 @@ export const ServiceRequestFormView = () => {
   const navigate = useNavigate()
   const service = getServiceById(serviceId)
 
-  const userProfile = getLocalJson('user-profile')
+  const sessionUser = getLocalJson('user')
 
   const [formData, setFormData] = useState({
     objetivo: '',
     necesidad: '',
     modalidadDeseada: service?.modalidad || 'Virtual',
     comentarios: '',
-    nombreContacto: `${userProfile.nombre || ''} ${userProfile.apellido || ''}`.trim(),
-    emailContacto: userProfile.email || '',
+    nombreContacto: sessionUser?.name || '',
+    emailContacto: sessionUser?.email || '',
   })
+
+  useEffect(() => {
+    const allowedRoles = new Set(['emprendedor', 'empresa'])
+    if (sessionUser?.role && !allowedRoles.has(sessionUser.role)) {
+      navigate('/panel', { replace: true })
+      return
+    }
+
+    const loadProfile = async () => {
+      try {
+        const { data } = await api.get('/profile')
+        const profile = data?.data
+        const firstName = profile?.user?.firstName || ''
+        const lastName = profile?.user?.lastName || ''
+        const fullName = `${firstName} ${lastName}`.trim()
+
+        setFormData((prev) => ({
+          ...prev,
+          nombreContacto: fullName || prev.nombreContacto,
+          emailContacto: profile?.user?.email || prev.emailContacto
+        }))
+      } catch {
+        // Mantener fallback de sesion local si el perfil no carga.
+      }
+    }
+
+    loadProfile()
+  }, [navigate, sessionUser?.email, sessionUser?.name, sessionUser?.role])
 
   if (!service) {
     return (
@@ -50,23 +78,27 @@ export const ServiceRequestFormView = () => {
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
-    const created = createServiceRequest({
-      service,
-      objetivo: formData.objetivo,
-      necesidad: formData.necesidad,
-      modalidadDeseada: formData.modalidadDeseada,
-      comentarios: formData.comentarios,
-      contacto: {
-        nombre: formData.nombreContacto,
-        email: formData.emailContacto,
-      },
-    })
+    try {
+      const { data } = await api.post('/service-requests', {
+        serviceId: service.id,
+        serviceName: service.nombre,
+        objective: formData.objetivo,
+        needDescription: formData.necesidad,
+        desiredMode: formData.modalidadDeseada,
+        additionalComments: formData.comentarios,
+        contactName: formData.nombreContacto,
+        contactEmail: formData.emailContacto,
+      })
 
-    alert('Solicitud enviada correctamente.')
-    navigate(`/mis-servicios/${created.id}`)
+      alert(data?.message || 'Solicitud enviada correctamente.')
+      navigate(`/mis-servicios/${data?.data?.id}`)
+    } catch (error) {
+      const message = error?.response?.data?.message || 'No se pudo enviar la solicitud'
+      alert(message)
+    }
   }
 
   return (

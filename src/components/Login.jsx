@@ -20,7 +20,7 @@ export const Login = () => {
       case 'consultor':
         return '/servicios';
       case 'admin':
-        return '/panel';
+        return '/admin/panel';
       case 'emprendedor':
       default:
         return hasCompletedWelcome(userId) ? '/panel' : '/bienvenida-ruta';

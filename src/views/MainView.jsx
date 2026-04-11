@@ -1,12 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { clearSession } from '../utils/auth.js'
 
 export const MainView = () => {
   const navigate = useNavigate()
 
   const handleLogout = () => {
-    localStorage.removeItem('isLoggedIn')
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
+    clearSession()
     navigate('/login', { replace: true })
   }
 
@@ -65,7 +64,7 @@ export const MainView = () => {
           </div>
           <div className="col-12 col-md-6 col-xl-4">
             <Link to="/evidencia" className="btn btn-outline-dark w-100 py-3">
-              Cargar evidencia
+              Expediente del emprendimiento
             </Link>
           </div>
           <div className="col-12 col-md-6 col-xl-4">

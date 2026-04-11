@@ -1,8 +1,30 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getRoadmapData } from '../utils/roadmapData'
 
 export const RoadmapView = () => {
-  const { negocioNombre, stages, userType } = getRoadmapData()
+  const [data, setData] = useState(null)
+
+  useEffect(() => {
+    const loadRoadmap = async () => {
+      const roadmap = await getRoadmapData()
+      setData(roadmap)
+    }
+
+    loadRoadmap()
+  }, [])
+
+  if (!data) {
+    return (
+      <section className="row justify-content-center">
+        <div className="col-12 col-lg-9">
+          <div className="alert alert-info">Cargando roadmap...</div>
+        </div>
+      </section>
+    )
+  }
+
+  const { negocioNombre, stages, userType } = data
 
   return (
     <section className="row justify-content-center">
@@ -60,14 +82,27 @@ export const RoadmapView = () => {
                   </div>
                 </div>
 
+                <div className="mb-3">
+                  <h3 className="h6">Recursos relacionados</h3>
+                  {stage.recursosRelacionados.length > 0 ? (
+                    <ul className="mb-0">
+                      {stage.recursosRelacionados.map((resource) => (
+                        <li key={resource}>{resource}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mb-0 text-muted">Sin recursos relacionados por ahora.</p>
+                  )}
+                </div>
+
                 <div className="d-flex flex-wrap gap-2">
-                  <Link to={`/tareas?etapa=${stage.id}`} className="btn btn-primary btn-sm">
+                  <Link to={`/roadmap/etapas/${stage.id}`} className="btn btn-primary btn-sm">
                     Entrar a esta etapa
                   </Link>
-                  <Link to={`/tareas?etapa=${stage.id}`} className="btn btn-outline-primary btn-sm">
+                  <Link to={`/roadmap/etapas/${stage.id}`} className="btn btn-outline-primary btn-sm">
                     Ver detalle de tareas
                   </Link>
-                  <Link to={`/contenidos?etapa=${stage.id}`} className="btn btn-outline-secondary btn-sm">
+                  <Link to={`/roadmap/etapas/${stage.id}`} className="btn btn-outline-secondary btn-sm">
                     Ver recursos relacionados
                   </Link>
                 </div>

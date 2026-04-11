@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   serviceCatalog,
   serviceCategories,
@@ -9,6 +9,7 @@ import {
 } from '../data/serviceCatalog'
 
 export const ServicesView = () => {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const preselectedStage = searchParams.get('etapa') || ''
 
@@ -17,6 +18,16 @@ export const ServicesView = () => {
   const [stage, setStage] = useState(preselectedStage)
   const [country, setCountry] = useState('')
   const [mode, setMode] = useState('')
+
+  useEffect(() => {
+    const rawUser = localStorage.getItem('user')
+    const user = rawUser ? JSON.parse(rawUser) : null
+    const allowedRoles = new Set(['emprendedor', 'empresa'])
+
+    if (user?.role && !allowedRoles.has(user.role)) {
+      navigate('/panel', { replace: true })
+    }
+  }, [navigate])
 
   const filteredServices = useMemo(() => {
     const term = searchTerm.trim().toLowerCase()

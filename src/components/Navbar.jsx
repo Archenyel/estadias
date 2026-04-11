@@ -1,14 +1,15 @@
 // src/components/Navbar.jsx
 import { NavLink, useNavigate } from "react-router-dom";
+import { clearSession, getStoredUser, isAuthenticated } from '../utils/auth.js';
 
 export const Navbar = ({ title = "Mi App" }) => {
   const navigate = useNavigate();
-  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+  const isLoggedIn = isAuthenticated();
+  const user = getStoredUser();
+  const panelPath = user?.role === 'admin' ? '/admin/panel' : '/panel';
 
   const handleLogout = () => {
-    localStorage.removeItem('isLoggedIn');
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    clearSession();
     navigate('/login', { replace: true });
   };
 
@@ -39,7 +40,7 @@ export const Navbar = ({ title = "Mi App" }) => {
                   </NavLink>
                 </li>
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="/panel">
+                  <NavLink className="nav-link" to={panelPath}>
                     Panel
                   </NavLink>
                 </li>

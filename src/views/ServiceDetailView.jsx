@@ -1,9 +1,21 @@
-import { Link, useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getServiceById, getStageLabelByValue } from '../data/serviceCatalog'
 
 export const ServiceDetailView = () => {
+  const navigate = useNavigate()
   const { serviceId = '' } = useParams()
   const service = getServiceById(serviceId)
+
+  useEffect(() => {
+    const rawUser = localStorage.getItem('user')
+    const user = rawUser ? JSON.parse(rawUser) : null
+    const allowedRoles = new Set(['emprendedor', 'empresa'])
+
+    if (user?.role && !allowedRoles.has(user.role)) {
+      navigate('/panel', { replace: true })
+    }
+  }, [navigate])
 
   if (!service) {
     return (
@@ -68,6 +80,33 @@ export const ServiceDetailView = () => {
                     <li key={deliverable}>{deliverable}</li>
                   ))}
                 </ul>
+              </div>
+            </div>
+
+            <div className="row g-3 mb-4">
+              <div className="col-12 col-md-6">
+                <h2 className="h6">Condiciones del servicio</h2>
+                {service.condiciones && service.condiciones.length > 0 ? (
+                  <ul className="mb-0">
+                    {service.condiciones.map((condition) => (
+                      <li key={condition}>{condition}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted mb-0">Se validan condiciones especificas durante la sesion inicial.</p>
+                )}
+              </div>
+              <div className="col-12 col-md-6">
+                <h2 className="h6">Categorias relacionadas</h2>
+                {service.categoriasRelacionadas && service.categoriasRelacionadas.length > 0 ? (
+                  <ul className="mb-0">
+                    {service.categoriasRelacionadas.map((category) => (
+                      <li key={category}>{category}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted mb-0">Sin categorias relacionadas adicionales.</p>
+                )}
               </div>
             </div>
 

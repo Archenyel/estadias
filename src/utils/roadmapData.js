@@ -1,3 +1,4 @@
+import api from '../api/axios'
 import { roadmapByUserType, roadmapStageTemplates } from '../data/roadmapCatalogs'
 
 const getLocalJson = (key) => {
@@ -22,14 +23,44 @@ const statusLabel = {
   pendiente: 'Pendiente',
 }
 
-export const getRoadmapData = () => {
-  const userProfile = getLocalJson('user-profile') || {}
-  const businessProfile = getLocalJson('business-profile') || {}
+export const getRoadmapData = async () => {
+  const sessionUser = getLocalJson('user') || {}
 
-  const userType = (businessProfile.tipoUsuario || userProfile.tipoUsuario || 'emprendedor').toLowerCase()
+  let profile = null
+  let diagnosticResult = null
+
+  try {
+    const [profileResponse, diagnosticResponse] = await Promise.all([
+      api.get('/profile'),
+      api.get('/diagnostic/result')
+    ])
+    profile = profileResponse?.data?.data || null
+    diagnosticResult = diagnosticResponse?.data?.data || null
+  } catch {
+    try {
+      const profileFallback = await api.get('/profile')
+      profile = profileFallback?.data?.data || null
+    } catch {
+      profile = null
+    }
+
+    try {
+      const diagnosticFallback = await api.get('/diagnostic/result')
+      diagnosticResult = diagnosticFallback?.data?.data || null
+    } catch {
+      diagnosticResult = null
+    }
+  }
+
+  const userType = (sessionUser?.role || 'emprendedor').toLowerCase()
   const stageIds = roadmapByUserType[userType] || roadmapByUserType.emprendedor
 
-  const currentStageId = stageFromBusinessPhase[businessProfile.etapaActual] || 'idea'
+  const businessCurrentStage = profile?.business?.currentStage
+  const diagnosticStage = diagnosticResult?.stageDetected
+  const currentStageId =
+    stageFromBusinessPhase[businessCurrentStage] ||
+    stageFromBusinessPhase[diagnosticStage] ||
+    'idea'
   const currentIndex = Math.max(stageIds.indexOf(currentStageId), 0)
 
   const stages = stageIds.map((stageId, index) => {
@@ -54,12 +85,13 @@ export const getRoadmapData = () => {
       progreso,
       tareasCompletas: base.tareas.slice(0, splitIndex),
       tareasPendientes: base.tareas.slice(splitIndex),
+      recursosRelacionados: base.recursos || [],
     }
   })
 
   return {
     userType,
-    negocioNombre: businessProfile.nombreNegocio || 'Tu negocio',
+    negocioNombre: profile?.business?.businessName || diagnosticResult?.businessName || 'Tu negocio',
     stages,
   }
 }

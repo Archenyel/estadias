@@ -188,8 +188,8 @@ export const TaskDetailView = () => {
               <button type="button" className="btn btn-primary" onClick={setCompleted}>
                 Marcar como completada
               </button>
-              <Link to={`/evidencia?taskId=${localTask.id}&etapa=${localTask.stageId}`} className="btn btn-outline-secondary">
-                Ir a cargar evidencia
+              <Link to={`/evidencia/subir?taskId=${localTask.id}&etapa=${localTask.stageId}`} className="btn btn-outline-secondary">
+                Subir evidencia
               </Link>
               <Link to={`/tareas?etapa=${localTask.stageId}`} className="btn btn-link">
                 Volver a tareas

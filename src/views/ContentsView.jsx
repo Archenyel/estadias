@@ -1,13 +1,31 @@
-import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { contentCatalog, contentCategories, contentStageTags } from '../data/contentCatalog'
 
+const contentTypeLabels = {
+  curso: 'Cursos',
+  plantilla: 'Plantillas',
+  guia: 'Guias',
+  descargable: 'Materiales descargables'
+}
+
 export const ContentsView = () => {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const stageFromQuery = searchParams.get('etapa') || ''
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedStage, setSelectedStage] = useState(stageFromQuery)
+
+  useEffect(() => {
+    const rawUser = localStorage.getItem('user')
+    const user = rawUser ? JSON.parse(rawUser) : null
+    const allowedRoles = new Set(['emprendedor', 'empresa'])
+
+    if (user?.role && !allowedRoles.has(user.role)) {
+      navigate('/panel', { replace: true })
+    }
+  }, [navigate])
 
   const filteredContents = useMemo(() => {
     const term = searchTerm.trim().toLowerCase()
@@ -28,6 +46,21 @@ export const ContentsView = () => {
     const current = contentStageTags.find((stage) => stage.value === selectedStage)
     return current ? current.label : null
   }, [selectedStage])
+
+  const typeCounts = useMemo(() => {
+    return filteredContents.reduce(
+      (acc, item) => {
+        acc[item.tipo] = (acc[item.tipo] || 0) + 1
+        return acc
+      },
+      {
+        curso: 0,
+        plantilla: 0,
+        guia: 0,
+        descargable: 0
+      }
+    )
+  }, [filteredContents])
 
   return (
     <section className="row justify-content-center">
@@ -95,6 +128,17 @@ export const ContentsView = () => {
             {selectedStageLabel && (
               <p className="small text-muted">Filtrando por etapa: {selectedStageLabel}</p>
             )}
+
+            <div className="row g-2 mb-4">
+              {Object.entries(contentTypeLabels).map(([type, label]) => (
+                <div className="col-12 col-sm-6 col-lg-3" key={type}>
+                  <div className="border rounded p-2 h-100">
+                    <p className="small text-muted mb-1">{label}</p>
+                    <p className="mb-0 fw-semibold">{typeCounts[type]}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
 
             <div className="row g-3">
               {filteredContents.length > 0 ? (

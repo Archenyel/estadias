@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getContentById, getStageLabelByValue } from '../data/contentCatalog'
 import {
   getContentProgress,
@@ -8,8 +9,19 @@ import {
 } from '../utils/contentProgressData'
 
 export const ContentDetailView = () => {
+  const navigate = useNavigate()
   const { contentId = '' } = useParams()
   const content = getContentById(contentId)
+
+  useEffect(() => {
+    const rawUser = localStorage.getItem('user')
+    const user = rawUser ? JSON.parse(rawUser) : null
+    const allowedRoles = new Set(['emprendedor', 'empresa'])
+
+    if (user?.role && !allowedRoles.has(user.role)) {
+      navigate('/panel', { replace: true })
+    }
+  }, [navigate])
 
   if (!content) {
     return (

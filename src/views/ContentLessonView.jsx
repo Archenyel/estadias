@@ -1,10 +1,34 @@
-import { Link, useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import api from '../api/axios'
 import { getContentById } from '../data/contentCatalog'
 import { getContentProgress, getNextLesson, markLessonSeen } from '../utils/contentProgressData'
 
 export const ContentLessonView = () => {
+  const navigate = useNavigate()
   const { contentId = '', lessonId = '' } = useParams()
   const content = getContentById(contentId)
+
+  useEffect(() => {
+    const rawUser = localStorage.getItem('user')
+    const user = rawUser ? JSON.parse(rawUser) : null
+    const allowedRoles = new Set(['emprendedor', 'empresa'])
+
+    if (user?.role && !allowedRoles.has(user.role)) {
+      navigate('/panel', { replace: true })
+    }
+  }, [navigate])
+
+  useEffect(() => {
+    if (!content?.id || !lessonId) return
+
+    api.post('/activity/content-view', {
+      contentSlug: content.id,
+      lessonId,
+    }).catch(() => {
+      // No bloquea la experiencia de usuario si falla el tracking.
+    })
+  }, [content?.id, lessonId])
 
   if (!content) {
     return (

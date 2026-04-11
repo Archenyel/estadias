@@ -1,19 +1,58 @@
-import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { getServiceRequestById, getStatusLabel } from '../utils/serviceRequestsData'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import api from '../api/axios'
+import { getStatusBadgeClass, getStatusLabel } from '../utils/serviceRequestsData'
 
 export const ServiceRequestDetailView = () => {
+  const navigate = useNavigate()
   const { requestId = '' } = useParams()
   const [searchParams] = useSearchParams()
   const tab = searchParams.get('tab') || 'detalle'
+  const [request, setRequest] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  const request = getServiceRequestById(requestId)
+  useEffect(() => {
+    const rawUser = localStorage.getItem('user')
+    const user = rawUser ? JSON.parse(rawUser) : null
+    const allowedRoles = new Set(['emprendedor', 'empresa'])
+
+    if (user?.role && !allowedRoles.has(user.role)) {
+      navigate('/panel', { replace: true })
+      return
+    }
+
+    const loadRequest = async () => {
+      try {
+        const { data } = await api.get(`/service-requests/${requestId}`)
+        setRequest(data?.data || null)
+      } catch (requestError) {
+        setRequest(null)
+        setError(requestError?.response?.data?.message || 'No se pudo cargar el detalle de la solicitud.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadRequest()
+  }, [navigate, requestId])
+
+  if (loading) {
+    return (
+      <section className="row justify-content-center">
+        <div className="col-12 col-xl-9">
+          <div className="alert alert-info">Cargando detalle de solicitud...</div>
+        </div>
+      </section>
+    )
+  }
 
   if (!request) {
     return (
       <section className="row justify-content-center">
         <div className="col-12 col-lg-8">
           <div className="alert alert-warning">
-            No se encontro la solicitud seleccionada.
+            {error || 'No se encontro la solicitud seleccionada.'}
             <div className="mt-3">
               <Link className="btn btn-primary" to="/mis-servicios">
                 Volver a servicios
@@ -37,7 +76,11 @@ export const ServiceRequestDetailView = () => {
               <div className="col-12 col-md-4">
                 <div className="p-3 border rounded h-100">
                   <p className="text-muted mb-1">Estado</p>
-                  <p className="mb-0 fw-semibold">{getStatusLabel(request.estado)}</p>
+                  <p className="mb-0">
+                    <span className={`badge rounded-pill ${getStatusBadgeClass(request.estado)}`}>
+                      {getStatusLabel(request.estado)}
+                    </span>
+                  </p>
                 </div>
               </div>
               <div className="col-12 col-md-4">
