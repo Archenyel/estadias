@@ -1,6 +1,15 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 export const MainView = () => {
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    localStorage.removeItem('isLoggedIn')
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    navigate('/login', { replace: true })
+  }
+
   return (
     <section className="row justify-content-center">
       <div className="col-12 col-xl-10">
@@ -58,6 +67,11 @@ export const MainView = () => {
             <Link to="/evidencia" className="btn btn-outline-dark w-100 py-3">
               Cargar evidencia
             </Link>
+          </div>
+          <div className="col-12 col-md-6 col-xl-4">
+            <button type="button" className="btn btn-danger w-100 py-3" onClick={handleLogout}>
+              Cerrar sesion
+            </button>
           </div>
         </div>
       </div>

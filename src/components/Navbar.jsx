@@ -1,8 +1,16 @@
 // src/components/Navbar.jsx
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 export const Navbar = ({ title = "Mi App" }) => {
+  const navigate = useNavigate();
   const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+
+  const handleLogout = () => {
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    navigate('/login', { replace: true });
+  };
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow">
@@ -49,6 +57,15 @@ export const Navbar = ({ title = "Mi App" }) => {
                   <NavLink className="nav-link" to="/contenidos">
                     Contenidos
                   </NavLink>
+                </li>
+                <li className="nav-item">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-light ms-lg-3"
+                    onClick={handleLogout}
+                  >
+                    Cerrar sesion
+                  </button>
                 </li>
               </>
             ) : (
