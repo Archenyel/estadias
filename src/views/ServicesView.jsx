@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import {
-  serviceCatalog,
-  serviceCategories,
-  serviceCountryOptions,
-  serviceModeOptions,
-  serviceStageTags,
-} from '../data/serviceCatalog'
+import { publicServiceFilters, getPublicServices } from '../utils/publicCatalogApi'
 
 export const ServicesView = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const preselectedStage = searchParams.get('etapa') || ''
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [servicesData, setServicesData] = useState([])
 
   const [searchTerm, setSearchTerm] = useState('')
   const [category, setCategory] = useState('')
@@ -29,10 +26,28 @@ export const ServicesView = () => {
     }
   }, [navigate])
 
+  useEffect(() => {
+    const loadServices = async () => {
+      try {
+        setLoading(true)
+        const items = await getPublicServices()
+        setServicesData(items)
+        setError('')
+      } catch (requestError) {
+        setServicesData([])
+        setError(requestError?.response?.data?.message || 'No se pudo cargar el catalogo de servicios')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadServices()
+  }, [])
+
   const filteredServices = useMemo(() => {
     const term = searchTerm.trim().toLowerCase()
 
-    return serviceCatalog.filter((service) => {
+    return servicesData.filter((service) => {
       const matchesTerm =
         term.length === 0 ||
         service.nombre.toLowerCase().includes(term) ||
@@ -44,7 +59,7 @@ export const ServicesView = () => {
 
       return matchesTerm && matchesCategory && matchesStage && matchesCountry && matchesMode
     })
-  }, [searchTerm, category, stage, country, mode])
+  }, [searchTerm, category, stage, country, mode, servicesData])
 
   return (
     <section className="row justify-content-center">
@@ -75,7 +90,7 @@ export const ServicesView = () => {
                 </label>
                 <select id="filterCategory" className="form-select" value={category} onChange={(e) => setCategory(e.target.value)}>
                   <option value="">Todos</option>
-                  {serviceCategories.map((item) => (
+                  {publicServiceFilters.categories.map((item) => (
                     <option key={item} value={item}>
                       {item}
                     </option>
@@ -88,7 +103,7 @@ export const ServicesView = () => {
                 </label>
                 <select id="filterStage" className="form-select" value={stage} onChange={(e) => setStage(e.target.value)}>
                   <option value="">Todas</option>
-                  {serviceStageTags.map((item) => (
+                  {publicServiceFilters.stages.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
                     </option>
@@ -101,7 +116,7 @@ export const ServicesView = () => {
                 </label>
                 <select id="filterCountry" className="form-select" value={country} onChange={(e) => setCountry(e.target.value)}>
                   <option value="">Todos</option>
-                  {serviceCountryOptions.map((item) => (
+                  {publicServiceFilters.countries.map((item) => (
                     <option key={item} value={item}>
                       {item}
                     </option>
@@ -114,7 +129,7 @@ export const ServicesView = () => {
                 </label>
                 <select id="filterMode" className="form-select" value={mode} onChange={(e) => setMode(e.target.value)}>
                   <option value="">Todas</option>
-                  {serviceModeOptions.map((item) => (
+                  {publicServiceFilters.modes.map((item) => (
                     <option key={item} value={item}>
                       {item}
                     </option>
@@ -123,7 +138,12 @@ export const ServicesView = () => {
               </div>
             </div>
 
-            <div className="row g-3">
+            {loading ? (
+              <div className="alert alert-info border mb-0">Cargando catalogo de servicios...</div>
+            ) : error ? (
+              <div className="alert alert-warning border mb-0">{error}</div>
+            ) : (
+              <div className="row g-3">
               {filteredServices.length > 0 ? (
                 filteredServices.map((service) => (
                   <div className="col-12 col-md-6" key={service.id}>
@@ -154,7 +174,8 @@ export const ServicesView = () => {
                   <div className="alert alert-light border mb-0">No hay servicios que coincidan con tus filtros.</div>
                 </div>
               )}
-            </div>
+              </div>
+            )}
 
             <div className="mt-4">
               <Link className="btn btn-link ps-0" to="/mis-servicios">

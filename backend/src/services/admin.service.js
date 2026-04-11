@@ -26,6 +26,38 @@ const parseJsonArrayField = (value) => {
   }
 };
 
+const normalizeJsonArrayInput = (value) => {
+  if (!value) return [];
+
+  if (Array.isArray(value)) {
+    return value;
+  }
+
+  if (typeof value === 'object') {
+    return [value];
+  }
+
+  if (typeof value !== 'string') {
+    return [];
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) return [];
+
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && typeof parsed === 'object') return [parsed];
+    if (typeof parsed === 'string') return [parsed];
+    return [];
+  } catch {
+    return trimmed
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+};
+
 export const getAdminDashboardMetrics = async () => {
   const [[totalUsersRow]] = await pool.query('SELECT COUNT(*) AS total FROM users');
 
@@ -576,7 +608,12 @@ export const getAdminContents = async ({ search, category, stage, status }) => {
       resource_type,
       category,
       stage,
+      stage_tags_json,
       resource_url,
+      duration_text,
+      format_main,
+      materials_json,
+      lessons_json,
       display_order,
       status,
       duration_minutes,
@@ -634,7 +671,12 @@ export const getAdminContentById = async (contentId) => {
       resource_type,
       category,
       stage,
+      stage_tags_json,
       resource_url,
+      duration_text,
+      format_main,
+      materials_json,
+      lessons_json,
       display_order,
       status,
       duration_minutes,
@@ -656,7 +698,12 @@ export const getAdminContentById = async (contentId) => {
     resourceType: row.resource_type,
     category: row.category,
     stage: row.stage,
+    stageTags: parseJsonArrayField(row.stage_tags_json),
     resourceUrl: row.resource_url,
+    durationText: row.duration_text,
+    formatMain: row.format_main,
+    materials: parseJsonArrayField(row.materials_json),
+    lessons: parseJsonArrayField(row.lessons_json),
     order: row.display_order,
     status: row.status,
     durationMinutes: row.duration_minutes,
@@ -671,7 +718,12 @@ export const createAdminContent = async ({
   resourceType,
   category,
   stage,
+  stageTags,
   resourceUrl,
+  durationText,
+  formatMain,
+  materials,
+  lessons,
   order,
   status,
   durationMinutes
@@ -684,11 +736,16 @@ export const createAdminContent = async ({
       resource_type,
       category,
       stage,
+      stage_tags_json,
       resource_url,
+      duration_text,
+      format_main,
+      materials_json,
+      lessons_json,
       display_order,
       status,
       duration_minutes
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?, ?, CAST(? AS JSON), CAST(? AS JSON), ?, ?, ?)`,
     [
       slug,
       title,
@@ -696,7 +753,12 @@ export const createAdminContent = async ({
       resourceType,
       category,
       stage,
+      JSON.stringify(normalizeJsonArrayInput(stageTags)),
       resourceUrl || null,
+      durationText || null,
+      formatMain || null,
+      JSON.stringify(normalizeJsonArrayInput(materials)),
+      JSON.stringify(normalizeJsonArrayInput(lessons)),
       order,
       status,
       durationMinutes
@@ -714,7 +776,12 @@ export const updateAdminContent = async ({
   resourceType,
   category,
   stage,
+  stageTags,
   resourceUrl,
+  durationText,
+  formatMain,
+  materials,
+  lessons,
   order,
   status,
   durationMinutes
@@ -727,7 +794,12 @@ export const updateAdminContent = async ({
          resource_type = ?,
          category = ?,
          stage = ?,
+         stage_tags_json = CAST(? AS JSON),
          resource_url = ?,
+         duration_text = ?,
+         format_main = ?,
+         materials_json = CAST(? AS JSON),
+         lessons_json = CAST(? AS JSON),
          display_order = ?,
          status = ?,
          duration_minutes = ?
@@ -739,7 +811,12 @@ export const updateAdminContent = async ({
       resourceType,
       category,
       stage,
+      JSON.stringify(normalizeJsonArrayInput(stageTags)),
       resourceUrl || null,
+      durationText || null,
+      formatMain || null,
+      JSON.stringify(normalizeJsonArrayInput(materials)),
+      JSON.stringify(normalizeJsonArrayInput(lessons)),
       order,
       status,
       durationMinutes,
@@ -805,7 +882,9 @@ export const getAdminServices = async ({ search, category, country, mode, status
       summary,
       category,
       stage,
+      stage_tags_json,
       country_coverage,
+      countries_json,
       mode,
       price_text,
       status,
@@ -813,6 +892,12 @@ export const getAdminServices = async ({ search, category, country, mode, status
       duration_text,
       deliverables_json,
       problem_solved,
+      problems_json,
+      service_type,
+      audience_text,
+      conditions_json,
+      related_categories_json,
+      consultant_assignable,
       estimated_days,
       created_at
     FROM services
@@ -845,7 +930,9 @@ export const getAdminServices = async ({ search, category, country, mode, status
       summary: row.summary,
       category: row.category,
       stage: row.stage,
+      stageTags: parseJsonArrayField(row.stage_tags_json),
       countryCoverage: row.country_coverage,
+      countries: parseJsonArrayField(row.countries_json),
       mode: row.mode,
       price: row.price_text,
       status: row.status,
@@ -853,6 +940,12 @@ export const getAdminServices = async ({ search, category, country, mode, status
       durationText: row.duration_text,
       deliverables: parseJsonArrayField(row.deliverables_json),
       problemSolved: row.problem_solved,
+      problems: parseJsonArrayField(row.problems_json),
+      serviceType: row.service_type,
+      audienceText: row.audience_text,
+      conditions: parseJsonArrayField(row.conditions_json),
+      relatedCategories: parseJsonArrayField(row.related_categories_json),
+      consultantAssignable: row.consultant_assignable,
       estimatedDays: row.estimated_days,
       createdAt: row.created_at
     })),
@@ -875,7 +968,9 @@ export const getAdminServiceById = async (serviceId) => {
       summary,
       category,
       stage,
+      stage_tags_json,
       country_coverage,
+      countries_json,
       mode,
       price_text,
       status,
@@ -883,6 +978,12 @@ export const getAdminServiceById = async (serviceId) => {
       duration_text,
       deliverables_json,
       problem_solved,
+      problems_json,
+      service_type,
+      audience_text,
+      conditions_json,
+      related_categories_json,
+      consultant_assignable,
       estimated_days,
       created_at
     FROM services
@@ -901,7 +1002,9 @@ export const getAdminServiceById = async (serviceId) => {
     summary: row.summary,
     category: row.category,
     stage: row.stage,
+    stageTags: parseJsonArrayField(row.stage_tags_json),
     countryCoverage: row.country_coverage,
+    countries: parseJsonArrayField(row.countries_json),
     mode: row.mode,
     price: row.price_text,
     status: row.status,
@@ -909,6 +1012,12 @@ export const getAdminServiceById = async (serviceId) => {
     durationText: row.duration_text,
     deliverables: parseJsonArrayField(row.deliverables_json),
     problemSolved: row.problem_solved,
+    problems: parseJsonArrayField(row.problems_json),
+    serviceType: row.service_type,
+    audienceText: row.audience_text,
+    conditions: parseJsonArrayField(row.conditions_json),
+    relatedCategories: parseJsonArrayField(row.related_categories_json),
+    consultantAssignable: row.consultant_assignable,
     estimatedDays: row.estimated_days,
     createdAt: row.created_at
   };
@@ -920,7 +1029,9 @@ export const createAdminService = async ({
   summary,
   category,
   stage,
+  stageTags,
   countryCoverage,
+  countries,
   mode,
   price,
   status,
@@ -928,6 +1039,12 @@ export const createAdminService = async ({
   durationText,
   deliverables,
   problemSolved,
+  problems,
+  serviceType,
+  audienceText,
+  conditions,
+  relatedCategories,
+  consultantAssignable,
   estimatedDays
 }) => {
   const [result] = await pool.query(
@@ -937,7 +1054,9 @@ export const createAdminService = async ({
       summary,
       category,
       stage,
+      stage_tags_json,
       country_coverage,
+      countries_json,
       mode,
       price_text,
       status,
@@ -945,22 +1064,36 @@ export const createAdminService = async ({
       duration_text,
       deliverables_json,
       problem_solved,
+      problems_json,
+      service_type,
+      audience_text,
+      conditions_json,
+      related_categories_json,
+      consultant_assignable,
       estimated_days
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS JSON), ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, CAST(? AS JSON), ?, CAST(? AS JSON), ?, ?, ?, ?, ?, CAST(? AS JSON), ?, CAST(? AS JSON), ?, ?, CAST(? AS JSON), CAST(? AS JSON), ?, ?)` ,
     [
       slug,
       name,
       summary || null,
       category,
       stage,
+      JSON.stringify(normalizeJsonArrayInput(stageTags)),
       countryCoverage,
+      JSON.stringify(normalizeJsonArrayInput(countries)),
       mode,
       price,
       status,
       stageApplicability || null,
       durationText || null,
-      JSON.stringify(deliverables || []),
+      JSON.stringify(normalizeJsonArrayInput(deliverables)),
       problemSolved || null,
+      JSON.stringify(normalizeJsonArrayInput(problems)),
+      serviceType || null,
+      audienceText || null,
+      JSON.stringify(normalizeJsonArrayInput(conditions)),
+      JSON.stringify(normalizeJsonArrayInput(relatedCategories)),
+      consultantAssignable || null,
       estimatedDays
     ]
   );
@@ -975,7 +1108,9 @@ export const updateAdminService = async ({
   summary,
   category,
   stage,
+  stageTags,
   countryCoverage,
+  countries,
   mode,
   price,
   status,
@@ -983,6 +1118,12 @@ export const updateAdminService = async ({
   durationText,
   deliverables,
   problemSolved,
+  problems,
+  serviceType,
+  audienceText,
+  conditions,
+  relatedCategories,
+  consultantAssignable,
   estimatedDays
 }) => {
   await pool.query(
@@ -992,7 +1133,9 @@ export const updateAdminService = async ({
          summary = ?,
          category = ?,
          stage = ?,
+         stage_tags_json = CAST(? AS JSON),
          country_coverage = ?,
+         countries_json = CAST(? AS JSON),
          mode = ?,
          price_text = ?,
          status = ?,
@@ -1000,6 +1143,12 @@ export const updateAdminService = async ({
          duration_text = ?,
          deliverables_json = CAST(? AS JSON),
          problem_solved = ?,
+         problems_json = CAST(? AS JSON),
+         service_type = ?,
+         audience_text = ?,
+         conditions_json = CAST(? AS JSON),
+         related_categories_json = CAST(? AS JSON),
+         consultant_assignable = ?,
          estimated_days = ?
      WHERE id = ?`,
     [
@@ -1008,14 +1157,22 @@ export const updateAdminService = async ({
       summary || null,
       category,
       stage,
+      JSON.stringify(normalizeJsonArrayInput(stageTags)),
       countryCoverage,
+      JSON.stringify(normalizeJsonArrayInput(countries)),
       mode,
       price,
       status,
       stageApplicability || null,
       durationText || null,
-      JSON.stringify(deliverables || []),
+      JSON.stringify(normalizeJsonArrayInput(deliverables)),
       problemSolved || null,
+      JSON.stringify(normalizeJsonArrayInput(problems)),
+      serviceType || null,
+      audienceText || null,
+      JSON.stringify(normalizeJsonArrayInput(conditions)),
+      JSON.stringify(normalizeJsonArrayInput(relatedCategories)),
+      consultantAssignable || null,
       estimatedDays,
       serviceId
     ]

@@ -1,13 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import api from '../api/axios'
-import { getContentById } from '../data/contentCatalog'
+import { getPublicContentById } from '../utils/publicCatalogApi'
 import { getContentProgress, getNextLesson, markLessonSeen } from '../utils/contentProgressData'
 
 export const ContentLessonView = () => {
   const navigate = useNavigate()
   const { contentId = '', lessonId = '' } = useParams()
-  const content = getContentById(contentId)
+  const [content, setContent] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const rawUser = localStorage.getItem('user')
@@ -20,6 +21,16 @@ export const ContentLessonView = () => {
   }, [navigate])
 
   useEffect(() => {
+    const loadContent = async () => {
+      const item = await getPublicContentById(contentId)
+      setContent(item)
+      setLoading(false)
+    }
+
+    loadContent()
+  }, [contentId])
+
+  useEffect(() => {
     if (!content?.id || !lessonId) return
 
     api.post('/activity/content-view', {
@@ -29,6 +40,16 @@ export const ContentLessonView = () => {
       // No bloquea la experiencia de usuario si falla el tracking.
     })
   }, [content?.id, lessonId])
+
+  if (loading) {
+    return (
+      <section className="row justify-content-center">
+        <div className="col-12 col-lg-8">
+          <div className="alert alert-info">Cargando leccion...</div>
+        </div>
+      </section>
+    )
+  }
 
   if (!content) {
     return (

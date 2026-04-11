@@ -4,6 +4,12 @@ export const PublicHomeView = () => {
   return (
     <section className="row align-items-center" style={{ minHeight: '70vh' }}>
       <div className="col-12 col-lg-7 mb-4 mb-lg-0">
+        <img
+          src="https://images.pexels.com/photos/1170412/pexels-photo-1170412.jpeg"
+          alt="Equipo colaborando en emprendimiento"
+          className="img-fluid rounded-4 shadow-sm mb-4"
+          style={{ maxHeight: '280px', width: '100%', objectFit: 'cover' }}
+        />
         <h1 className="display-6 fw-bold mb-3">Impulsa tu emprendimiento con una ruta clara</h1>
         <p className="lead mb-3">
           Plataforma para diagnosticar, planificar y dar seguimiento al crecimiento de

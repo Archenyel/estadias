@@ -6,6 +6,7 @@ export const Navbar = ({ title = "Mi App" }) => {
   const navigate = useNavigate();
   const isLoggedIn = isAuthenticated();
   const user = getStoredUser();
+  const isAdmin = user?.role === 'admin';
   const panelPath = user?.role === 'admin' ? '/admin/panel' : '/panel';
 
   const handleLogout = () => {
@@ -35,7 +36,7 @@ export const Navbar = ({ title = "Mi App" }) => {
             {isLoggedIn ? (
               <>
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="/app">
+                  <NavLink className="nav-link" to={isAdmin ? "/admin/panel" : "/app"}>
                     Inicio
                   </NavLink>
                 </li>
@@ -44,21 +45,48 @@ export const Navbar = ({ title = "Mi App" }) => {
                     Panel
                   </NavLink>
                 </li>
-                <li className="nav-item">
-                  <NavLink className="nav-link" to="/roadmap">
-                    Roadmap
-                  </NavLink>
-                </li>
-                <li className="nav-item">
-                  <NavLink className="nav-link" to="/servicios">
-                    Servicios
-                  </NavLink>
-                </li>
-                <li className="nav-item">
-                  <NavLink className="nav-link" to="/contenidos">
-                    Contenidos
-                  </NavLink>
-                </li>
+                {isAdmin ? (
+                  <>
+                    <li className="nav-item">
+                      <NavLink className="nav-link" to="/admin/usuarios">
+                        Usuarios
+                      </NavLink>
+                    </li>
+                    <li className="nav-item">
+                      <NavLink className="nav-link" to="/admin/contenidos">
+                        Contenidos
+                      </NavLink>
+                    </li>
+                    <li className="nav-item">
+                      <NavLink className="nav-link" to="/admin/servicios">
+                        Servicios
+                      </NavLink>
+                    </li>
+                    <li className="nav-item">
+                      <NavLink className="nav-link" to="/admin/solicitudes-servicio">
+                        Solicitudes
+                      </NavLink>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li className="nav-item">
+                      <NavLink className="nav-link" to="/roadmap">
+                        Roadmap
+                      </NavLink>
+                    </li>
+                    <li className="nav-item">
+                      <NavLink className="nav-link" to="/servicios">
+                        Servicios
+                      </NavLink>
+                    </li>
+                    <li className="nav-item">
+                      <NavLink className="nav-link" to="/contenidos">
+                        Contenidos
+                      </NavLink>
+                    </li>
+                  </>
+                )}
                 <li className="nav-item">
                   <button
                     type="button"

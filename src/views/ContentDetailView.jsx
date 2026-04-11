@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { getContentById, getStageLabelByValue } from '../data/contentCatalog'
+import { getStageLabelByValue } from '../data/contentCatalog'
+import { getPublicContentById } from '../utils/publicCatalogApi'
 import {
   getContentProgress,
   getNextLesson,
@@ -11,7 +12,8 @@ import {
 export const ContentDetailView = () => {
   const navigate = useNavigate()
   const { contentId = '' } = useParams()
-  const content = getContentById(contentId)
+  const [content, setContent] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const rawUser = localStorage.getItem('user')
@@ -22,6 +24,26 @@ export const ContentDetailView = () => {
       navigate('/panel', { replace: true })
     }
   }, [navigate])
+
+  useEffect(() => {
+    const loadContent = async () => {
+      const item = await getPublicContentById(contentId)
+      setContent(item)
+      setLoading(false)
+    }
+
+    loadContent()
+  }, [contentId])
+
+  if (loading) {
+    return (
+      <section className="row justify-content-center">
+        <div className="col-12 col-lg-8">
+          <div className="alert alert-info">Cargando contenido...</div>
+        </div>
+      </section>
+    )
+  }
 
   if (!content) {
     return (

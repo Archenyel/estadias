@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { contentCatalog, contentCategories, contentStageTags } from '../data/contentCatalog'
+import { contentCategories, contentStageTags } from '../data/contentCatalog'
+import { getPublicContents } from '../utils/publicCatalogApi'
 
 const contentTypeLabels = {
   curso: 'Cursos',
@@ -13,6 +14,9 @@ export const ContentsView = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const stageFromQuery = searchParams.get('etapa') || ''
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [contents, setContents] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedStage, setSelectedStage] = useState(stageFromQuery)
@@ -27,10 +31,28 @@ export const ContentsView = () => {
     }
   }, [navigate])
 
+  useEffect(() => {
+    const loadContents = async () => {
+      try {
+        setLoading(true)
+        const items = await getPublicContents()
+        setContents(items)
+        setError('')
+      } catch (requestError) {
+        setContents([])
+        setError(requestError?.response?.data?.message || 'No se pudo cargar la biblioteca de contenidos')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadContents()
+  }, [])
+
   const filteredContents = useMemo(() => {
     const term = searchTerm.trim().toLowerCase()
 
-    return contentCatalog.filter((item) => {
+    return contents.filter((item) => {
       const matchesTerm =
         term.length === 0 ||
         item.titulo.toLowerCase().includes(term) ||
@@ -40,7 +62,7 @@ export const ContentsView = () => {
 
       return matchesTerm && matchesCategory && matchesStage
     })
-  }, [searchTerm, selectedCategory, selectedStage])
+  }, [searchTerm, selectedCategory, selectedStage, contents])
 
   const selectedStageLabel = useMemo(() => {
     const current = contentStageTags.find((stage) => stage.value === selectedStage)
@@ -140,7 +162,12 @@ export const ContentsView = () => {
               ))}
             </div>
 
-            <div className="row g-3">
+            {loading ? (
+              <div className="alert alert-info border mb-0">Cargando biblioteca de contenidos...</div>
+            ) : error ? (
+              <div className="alert alert-warning border mb-0">{error}</div>
+            ) : (
+              <div className="row g-3">
               {filteredContents.length > 0 ? (
                 filteredContents.map((item) => (
                   <div className="col-12 col-md-6" key={item.id}>
@@ -171,7 +198,8 @@ export const ContentsView = () => {
                   </div>
                 </div>
               )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

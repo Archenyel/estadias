@@ -1,11 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { getServiceById, getStageLabelByValue } from '../data/serviceCatalog'
+import { getStageLabelByValue } from '../data/serviceCatalog'
+import { getPublicServiceById } from '../utils/publicCatalogApi'
 
 export const ServiceDetailView = () => {
   const navigate = useNavigate()
   const { serviceId = '' } = useParams()
-  const service = getServiceById(serviceId)
+  const [service, setService] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const rawUser = localStorage.getItem('user')
@@ -16,6 +18,26 @@ export const ServiceDetailView = () => {
       navigate('/panel', { replace: true })
     }
   }, [navigate])
+
+  useEffect(() => {
+    const loadService = async () => {
+      const item = await getPublicServiceById(serviceId)
+      setService(item)
+      setLoading(false)
+    }
+
+    loadService()
+  }, [serviceId])
+
+  if (loading) {
+    return (
+      <section className="row justify-content-center">
+        <div className="col-12 col-lg-8">
+          <div className="alert alert-info">Cargando servicio...</div>
+        </div>
+      </section>
+    )
+  }
 
   if (!service) {
     return (

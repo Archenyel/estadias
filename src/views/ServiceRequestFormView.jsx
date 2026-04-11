@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import api from '../api/axios'
-import { getServiceById } from '../data/serviceCatalog'
+import { getPublicServiceById } from '../utils/publicCatalogApi'
 
 const getLocalJson = (key) => {
   try {
@@ -15,7 +15,8 @@ const getLocalJson = (key) => {
 export const ServiceRequestFormView = () => {
   const { serviceId = '' } = useParams()
   const navigate = useNavigate()
-  const service = getServiceById(serviceId)
+  const [service, setService] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   const sessionUser = getLocalJson('user')
 
@@ -55,6 +56,26 @@ export const ServiceRequestFormView = () => {
 
     loadProfile()
   }, [navigate, sessionUser?.email, sessionUser?.name, sessionUser?.role])
+
+  useEffect(() => {
+    const loadService = async () => {
+      const item = await getPublicServiceById(serviceId)
+      setService(item)
+      setLoading(false)
+    }
+
+    loadService()
+  }, [serviceId])
+
+  if (loading) {
+    return (
+      <section className="row justify-content-center">
+        <div className="col-12 col-lg-8">
+          <div className="alert alert-info">Cargando formulario de solicitud...</div>
+        </div>
+      </section>
+    )
+  }
 
   if (!service) {
     return (
