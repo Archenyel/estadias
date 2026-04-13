@@ -5,7 +5,7 @@ export const Layout = ({ children }) => {
   return (
     <>
       {/* El Navbar se renderiza aquí una sola vez */}
-      <Navbar title="Emprendimiento Estadias" />
+      <Navbar title="IngeniCCa" />
       
       <main className="container mt-4">
         {children}

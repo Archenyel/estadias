@@ -2,7 +2,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { clearSession, getStoredUser, isAuthenticated } from '../utils/auth.js';
 
-export const Navbar = ({ title = "Mi App" }) => {
+export const Navbar = ({ title = "IngeniCCa" }) => {
   const navigate = useNavigate();
   const isLoggedIn = isAuthenticated();
   const user = getStoredUser();
@@ -17,7 +17,6 @@ export const Navbar = ({ title = "Mi App" }) => {
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow">
       <div className="container">
-        {/* Usamos la prop 'title' para que sea personalizable */}
         <NavLink className="navbar-brand font-weight-bold" to={isLoggedIn ? "/app" : "/"}>
           {title}
         </NavLink>
