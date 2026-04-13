@@ -7,11 +7,11 @@ const startServer = async () => {
     await testDbConnection();
     console.log('Conexion MySQL verificada');
 
-    app.listen(env.port, () => {
+    app.listen(env.port,'0.0.0.0', () => {
       console.log(`Backend escuchando en http://localhost:${env.port}`);
     });
   } catch (error) {
-    console.error('No fue posible iniciar el backend:', error.message);
+    console.error('DETALLE DEL ERROR:', error);
     process.exit(1);
   }
 };
